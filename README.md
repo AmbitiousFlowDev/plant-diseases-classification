@@ -229,10 +229,9 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db
 
 | Name | Primary Responsibilities |
 |---|---|
-| Student 1 | *To be documented* |
-| Student 2 | *To be documented* |
-| Student 3 | *To be documented* |
-| Student 4 | *To be documented* |
+| Saad eddine Laakik | ConvNeXtV2-Tiny and ViT-Base/16 experiments, code refactoring, documentation |
+| [AmbitiousFlowDev](https://github.com/AmbitiousFlowDev) | Project setup, dataset preparation, MLflow integration, EfficientNetV2-S experiments |
+| Achiban | MobileNetV3-Large experiments |
 
 ## References
 

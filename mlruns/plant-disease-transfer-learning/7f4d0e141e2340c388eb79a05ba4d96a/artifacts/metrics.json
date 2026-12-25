@@ -1,0 +1,14 @@
+{
+  "accuracy": 0.9724892277096453,
+  "precision": 0.9792239080553001,
+  "recall": 0.9779963440717286,
+  "f1": 0.9785368499313984,
+  "auc": 0.9994829161582941,
+  "params_total": 20204389,
+  "params_trainable": 18382813,
+  "model": "tf_efficientnetv2_s",
+  "strategy": "partial",
+  "training_time_s": 1515.4,
+  "epochs_run": 18,
+  "best_epoch": 13
+}

@@ -1,0 +1,14 @@
+{
+  "accuracy": 0.9666887636725223,
+  "precision": 0.9747759140414969,
+  "recall": 0.9754942126026216,
+  "f1": 0.9747062716098821,
+  "auc": 0.9993142614855118,
+  "params_total": 2359285,
+  "params_trainable": 2359285,
+  "model": "cnn_scratch",
+  "strategy": "scratch_extended",
+  "training_time_s": 1736.0,
+  "epochs_run": 33,
+  "best_epoch": 28
+}

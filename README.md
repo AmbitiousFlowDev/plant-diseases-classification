@@ -39,7 +39,7 @@ Pre-trained ImageNet backbones are adapted to a 21-class leaf-disease dataset wi
 | ViT-Base/16 × 3 strategies | ✅ Done — [`04_vit_base_strategies_classification.ipynb`](notebooks/04_vit_base_strategies_classification.ipynb) |
 | MobileNetV3-Large × 3 strategies | ✅ Done — [`05_MobileNetV3Large.ipynb`](notebooks/05_MobileNetV3Large.ipynb) |
 | Baseline CNN trained from scratch | ✅ Done — [`06_cnn_scratch_baseline.ipynb`](notebooks/06_cnn_scratch_baseline.ipynb) |
-| Grad-CAM interpretability | ⏳ Pending (`grad-cam` is already in `requirements.txt`) |
+| Grad-CAM interpretability | 🚧 Notebook written, to be re-run on the 30-epoch models — [`07_gradcam_interpretability.ipynb`](notebooks/07_gradcam_interpretability.ipynb) |
 | Efficiency benchmarks, robustness tests, multi-seed runs | ⏳ Pending |
 | Paper | 🚧 Draft in [`paper/`](paper/) |
 
@@ -88,8 +88,8 @@ To measure what pre-training contributes, a plain CNN with random initialisation
 
 Two runs:
 
-- **`scratch`** uses the shared 15-epoch budget and is the controlled comparison.
-- **`scratch_extended`** allows up to 40 epochs, with everything else unchanged. It shows how much of the gap comes from the 15-epoch budget alone, and is not part of the controlled comparison.
+- **`scratch`** uses the shared 30-epoch budget and is the controlled comparison.
+- **`scratch_extended`** allows up to 40 epochs, with everything else unchanged. It checks whether the 30-epoch budget still limits the scratch CNN, and is not part of the controlled comparison.
 
 ### Adaptation strategies
 
@@ -113,7 +113,7 @@ Every run reads the same [`configs/base.yaml`](configs/base.yaml) and uses the s
 | Optimizer | Adam |
 | Learning rate | 1e-3 for the new head, 1e-5 for unfrozen backbone layers |
 | Batch size | 32 |
-| Epochs | At most 15; early stopping on validation loss (patience 5, min Δ 0.001); the weights from the best epoch are restored |
+| Epochs | At most 30; early stopping on validation loss (patience 5, min Δ 0.001); the weights from the best epoch are restored |
 | Loss | Cross-entropy |
 | Precision | Automatic mixed precision (CUDA) |
 | Seed | 42 |
@@ -126,36 +126,36 @@ Single seed (42), 6,034 test images. Source: [`results/summary.csv`](results/sum
 
 | Model | Strategy | Accuracy | Precision | Recall | F1 | AUC | Trainable / total | Epochs (best) | Training time |
 |---|---|---|---|---|---|---|---|---|---|
-| EfficientNetV2-S | Feature extraction | 0.9490 | 0.9594 | 0.9598 | 0.9595 | 0.9986 | 26.9K / 20.2M | 15 (12) | 23 min |
-| EfficientNetV2-S | Partial | 0.9664 | 0.9733 | 0.9740 | 0.9736 | 0.9993 | 18.4M / 20.2M | 12 (7) | 24 min |
-| EfficientNetV2-S | Full | 0.9713 | 0.9779 | 0.9780 | 0.9779 | 0.9994 | 20.2M / 20.2M | 15 (13) | 42 min |
-| ConvNeXtV2-T | Feature extraction | 0.9572 | 0.9680 | 0.9657 | 0.9662 | 0.9988 | 16.1K / 27.9M | 15 (14) | 32 min |
-| ConvNeXtV2-T | Partial | 0.9809 | 0.9853 | 0.9852 | 0.9852 | 0.9996 | 26.6M / 27.9M | 9 (4) | 37 min |
-| ConvNeXtV2-T | **Full** | **0.9819** | **0.9858** | **0.9860** | **0.9859** | 0.9996 | 27.9M / 27.9M | 9 (4) | 88 min |
-| ViT-B/16 | Feature extraction | 0.9707 | 0.9775 | 0.9776 | 0.9774 | 0.9993 | 16.1K / 85.8M | 15 (15) | 16 min |
-| ViT-B/16 | Partial | 0.9761 | 0.9837 | 0.9800 | 0.9815 | **0.9997** | 42.5M / 85.8M | 10 (5) | 22 min |
-| ViT-B/16 | Full | 0.9808 | 0.9852 | 0.9854 | 0.9852 | **0.9997** | 85.8M / 85.8M | 9 (4) | 29 min |
-| MobileNetV3-L | Feature extraction | 0.9453 | 0.9579 | 0.9541 | 0.9558 | 0.9984 | 26.9K / 4.2M | 15 (11) | 19 min |
-| MobileNetV3-L | Partial | 0.9685 | 0.9744 | 0.9744 | 0.9744 | 0.9993 | 3.4M / 4.2M | 15 (10) | 19 min |
-| MobileNetV3-L | Full | 0.9647 | 0.9714 | 0.9730 | 0.9721 | 0.9993 | 4.2M / 4.2M | 13 (8) | 17 min |
-| *CNN (scratch)* | *Baseline, 15 epochs* | *0.9531* | *0.9651* | *0.9631* | *0.9637* | *0.9989* | *2.4M / 2.4M* | *15 (14)* | *24 min* |
-| *CNN (scratch)* | *Extended, ≤ 40 epochs* | *0.9601* | *0.9699* | *0.9688* | *0.9690* | *0.9989* | *2.4M / 2.4M* | *24 (19)* | *23 min* |
+| EfficientNetV2-S | Feature extraction | 0.9528 | 0.9635 | 0.9621 | 0.9627 | 0.9989 | 26.9K / 20.2M | 21 (16) | 22 min |
+| EfficientNetV2-S | Partial | 0.9725 | 0.9792 | 0.9780 | 0.9785 | 0.9995 | 18.4M / 20.2M | 18 (13) | 25 min |
+| EfficientNetV2-S | Full | 0.9705 | 0.9764 | 0.9772 | 0.9767 | 0.9994 | 20.2M / 20.2M | 13 (8) | 25 min |
+| ConvNeXtV2-T | Feature extraction | 0.9526 | 0.9632 | 0.9617 | 0.9623 | 0.9989 | 16.1K / 27.9M | 18 (13) | 18 min |
+| ConvNeXtV2-T | Partial | 0.9798 | 0.9844 | 0.9841 | 0.9841 | 0.9996 | 26.6M / 27.9M | 9 (4) | 16 min |
+| ConvNeXtV2-T | Full | 0.9745 | 0.9807 | 0.9801 | 0.9803 | 0.9995 | 27.9M / 27.9M | 8 (3) | 23 min |
+| ViT-B/16 | Feature extraction | 0.9629 | 0.9716 | 0.9705 | 0.9708 | 0.9991 | 16.1K / 85.8M | 12 (7) | 12 min |
+| ViT-B/16 | **Partial** | **0.9857** | **0.9892** | **0.9898** | **0.9893** | **0.9997** | 42.5M / 85.8M | 9 (4) | 16 min |
+| ViT-B/16 | Full | 0.9821 | 0.9863 | 0.9859 | 0.9858 | **0.9997** | 85.8M / 85.8M | 8 (3) | 29 min |
+| MobileNetV3-L | Feature extraction | 0.9519 | 0.9627 | 0.9623 | 0.9624 | 0.9987 | 26.9K / 4.2M | 23 (18) | 22 min |
+| MobileNetV3-L | Partial | 0.9697 | 0.9750 | 0.9759 | 0.9753 | 0.9993 | 3.4M / 4.2M | 13 (8) | 13 min |
+| MobileNetV3-L | Full | 0.9723 | 0.9778 | 0.9790 | 0.9783 | 0.9995 | 4.2M / 4.2M | 17 (12) | 17 min |
+| *CNN (scratch)* | *Baseline, ≤ 30 epochs* | *0.9660* | *0.9733* | *0.9726* | *0.9726* | *0.9994* | *2.4M / 2.4M* | *30 (26)* | *27 min* |
+| *CNN (scratch)* | *Extended, ≤ 40 epochs* | *0.9667* | *0.9748* | *0.9755* | *0.9747* | *0.9993* | *2.4M / 2.4M* | *33 (28)* | *29 min* |
 
-> **Training times are not comparable between models.** They are wall-clock times, and the runs were not all done on the same machine or with the GPU to themselves. Compare times only within one model, or re-run on a single dedicated GPU before drawing conclusions about cost.
+> **Training times are not comparable between models.** They are wall-clock times, and the GPU was not always dedicated to one run (other notebook kernels were sometimes running at the same time). Compare times only within one model, or re-run on a single dedicated GPU before drawing conclusions about cost.
 
 ### Observations
 
-- **Best model:** ConvNeXtV2-T with full fine-tuning: 98.19% accuracy, macro-F1 0.986, 109 errors out of 6,034. ViT-B/16 full fine-tuning is close (98.08%, 116 errors); EfficientNetV2-S full is behind (97.13%, 173 errors), and MobileNetV3-L's best run (partial, 96.85%, 190 errors) is last.
-- **Fine-tuning a pre-trained model beats training from scratch.** The scratch CNN reaches 95.31% (283 errors). The best run of each model gains between +1.5 points (MobileNetV3-L) and +2.9 points (ConvNeXtV2-T) over it, which cuts errors by 33% to 61%. Even with up to 40 epochs, the scratch CNN (96.01%, 241 errors) stays below every fine-tuned run.
-- **Feature extraction is not always better than training from scratch.** With frozen ImageNet features, EfficientNetV2-S (94.90%) and MobileNetV3-L (94.53%) score below the scratch CNN, and ConvNeXtV2-T is only 0.4 points above it. Only ViT's frozen features (97.07%) clearly beat it. On a dataset of this size (28K training images), the gain from pre-training comes mostly from adapting the backbone, not from reusing its features unchanged.
-- **The same tomato classes are hardest with or without pre-training.** For both the scratch CNN and ConvNeXtV2-T full, the four lowest per-class F1 scores are Tomato Leaf Mold, Late Blight, Septoria Leaf Spot and Early Blight. Pre-training raises them (Leaf Mold 0.84 → 0.92, Late Blight 0.87 → 0.92) without changing which classes they are.
-- **The scratch CNN is under-trained at 15 epochs.** Its best epoch was 14 of 15, and its validation loss fluctuated a lot from epoch to epoch at a constant 1e-3 learning rate. The extended run stopped early at epoch 24 (best epoch 19) and gained +0.7 points.
-- **Fine-tuning beats feature extraction for every model.** From feature extraction to the best fine-tuned run, accuracy rises by +2.2 points for EfficientNetV2, +2.5 for ConvNeXtV2, +1.0 for ViT and +2.3 for MobileNetV3.
-- **Full is not always better than partial.** MobileNetV3-L is the exception: partial (96.85%) beats full (96.47%) by 0.4 points. With a single seed this gap is within noise, but it shows that unfreezing the early layers of a small network gives no gain here.
-- **MobileNetV3-L is the efficiency option.** With 4.2M parameters (5–20× fewer than the others) its partial run reaches 96.85%, close to EfficientNetV2-S full (97.13%) with a fifth of the parameters.
-- **ViT has the strongest frozen features:** 97.07% with only the head trained, ahead of the other models' feature extraction (95.72%, 94.90% and 94.53%) and even EfficientNetV2's full fine-tuning. Its validation loss was still falling at epoch 15, so the 15-epoch budget limits it.
-- **Partial is almost as good as full** for ConvNeXtV2 (−0.1 points) and ViT (−0.5 points), at a lower training cost, and better than full for MobileNetV3 (+0.4 points).
-- **Fine-tuned models converge fast:** most reached their best validation loss at epoch 4–10. EfficientNetV2 full (best epoch 13) and MobileNetV3 partial (best epoch 10, ran all 15 epochs) converged slowest.
+All runs below use the 30-epoch budget. Every run except the scratch CNN stopped early, before reaching the limit.
+
+- **Best model:** ViT-B/16 with partial fine-tuning: 98.57% accuracy, macro-F1 0.989, 86 errors out of 6,034. ViT-B/16 full (98.21%, 108 errors) and ConvNeXtV2-T partial (97.98%, 122 errors) follow. The best EfficientNetV2-S run (partial, 97.25%, 166 errors) and the best MobileNetV3-L run (full, 97.23%, 167 errors) are almost tied.
+- **Fine-tuning a pre-trained model beats training from scratch.** The scratch CNN reaches 96.60% (205 errors). The best run of each model gains between +0.6 points (EfficientNetV2-S, MobileNetV3-L) and +2.0 points (ViT-B/16) over it, which cuts errors by 19% to 58%. With up to 40 epochs the scratch CNN barely moves (96.67%, 201 errors), so the epoch budget does not explain the remaining gap.
+- **Feature extraction loses to training from scratch.** With frozen ImageNet features, all four models (95.19%–96.29%) score below the scratch CNN. Even ViT, which has the strongest frozen features, is 0.3 points below it. On a dataset of this size (28K training images), the gain from pre-training comes from adapting the backbone, not from reusing its features unchanged.
+- **The same tomato classes are hardest with or without pre-training.** For both the scratch CNN and ViT-B/16 partial, the lowest per-class F1 scores are Tomato Leaf Mold and Late Blight, followed by Septoria Leaf Spot and Early Blight. Pre-training raises them (Leaf Mold 0.89 → 0.93, Late Blight 0.91 → 0.94) without changing which classes they are.
+- **Fine-tuning beats feature extraction for every model.** From feature extraction to the best fine-tuned run, accuracy rises by +2.0 points for EfficientNetV2, +2.7 for ConvNeXtV2, +2.3 for ViT and +2.0 for MobileNetV3.
+- **Partial is better than full for three of the four models:** ViT (+0.4 points), ConvNeXtV2 (+0.5) and EfficientNetV2 (+0.2). MobileNetV3-L is the exception, where full beats partial by 0.3 points. With a single seed, gaps of this size are within noise, but unfreezing the whole backbone gives no consistent gain here, and partial usually trains faster.
+- **MobileNetV3-L is the efficiency option.** With 4.2M parameters (5–20× fewer than the others), its full run reaches 97.23%, the same as EfficientNetV2-S partial (97.25%) with a fifth of the parameters.
+- **The scratch CNN is the only run that used the whole budget.** At 30 epochs, its best epoch was 26. The extended run stopped early at epoch 33 (best epoch 28) and gained only +0.07 points.
+- **Fine-tuned models converge fast:** they reached their best validation loss at epoch 3–13, and the ViT and ConvNeXtV2 runs at epoch 3–4. Feature extraction is slower (best epoch 7–18), because only the head learns.
 - **AUC is at least 0.998 for every run,** so it barely separates the models. Macro-F1 and accuracy are the more informative metrics here.
 
 ### Figures
@@ -207,14 +207,16 @@ Single seed (42), 6,034 test images. Source: [`results/summary.csv`](results/sum
 │   ├── 03_convnextv2_strategies_classification.ipynb
 │   ├── 04_vit_base_strategies_classification.ipynb
 │   ├── 05_MobileNetV3Large.ipynb
-│   └── 06_cnn_scratch_baseline.ipynb
+│   ├── 06_cnn_scratch_baseline.ipynb
+│   └── 07_gradcam_interpretability.ipynb
 ├── src/
 │   ├── datasets/              # PlantDataset and Preprocessor (resize + normalize)
 │   └── tracking.py            # MLflow setup (local SQLite store)
 ├── results/
 │   ├── <model>_<strategy>/    # config_used.yaml, history.csv, metrics.json, preds.npz (+ model.pt, git-ignored)
 │   ├── cnn_scratch[_extended]/ # same files for the baseline (+ norm_stats.json)
-│   ├── figures/               # Curves, confusion matrices, dataset plots
+│   ├── figures/               # Curves, confusion matrices, dataset plots, Grad-CAM figures
+│   ├── gradcam/               # Grad-CAM leaf-focus tables
 │   ├── split_counts.csv
 │   └── summary.csv            # One row per run
 ├── mlflow.db, mlruns/         # MLflow runs and artifacts
@@ -238,7 +240,8 @@ Run the notebooks in order:
 
 1. **`01_data_and_preprocessing.ipynb`** downloads the dataset into `data/raw/` (`kagglehub`, no token needed), validates it, writes the splits and normalization statistics, and logs a data run to MLflow.
 2. **`02`, `03`, `04`, `05`** each train one model with the three strategies. Each writes `results/<model>_<strategy>/`, adds its rows to `results/summary.csv`, saves its figures, and logs every run to MLflow.
-3. **`06`** trains the from-scratch CNN baseline: the 15-epoch run, plus the extended run unless `RUN_EXTENDED = False`. Run it after `02`–`05`, because its last figure compares every row in `summary.csv`.
+3. **`06`** trains the from-scratch CNN baseline: the 30-epoch run, plus the extended run unless `RUN_EXTENDED = False`. Run it after `02`–`05`, because its last figure compares every row in `summary.csv`.
+4. **`07`** computes Grad-CAM maps from the saved `results/<run>/model.pt` weights (no retraining) and checks first that each reloaded model reproduces its saved test predictions.
 
 ### Experiment tracking
 

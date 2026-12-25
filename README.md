@@ -39,7 +39,7 @@ Pre-trained ImageNet backbones are adapted to a 21-class leaf-disease dataset wi
 | ViT-Base/16 × 3 strategies | ✅ Done — [`04_vit_base_strategies_classification.ipynb`](notebooks/04_vit_base_strategies_classification.ipynb) |
 | MobileNetV3-Large × 3 strategies | ✅ Done — [`05_MobileNetV3Large.ipynb`](notebooks/05_MobileNetV3Large.ipynb) |
 | Baseline CNN trained from scratch | ✅ Done — [`06_cnn_scratch_baseline.ipynb`](notebooks/06_cnn_scratch_baseline.ipynb) |
-| Grad-CAM interpretability | 🚧 Notebook written, to be re-run on the 30-epoch models — [`07_gradcam_interpretability.ipynb`](notebooks/07_gradcam_interpretability.ipynb) |
+| Grad-CAM interpretability | ✅ Done — [`07_gradcam_interpretability.ipynb`](notebooks/07_gradcam_interpretability.ipynb) |
 | Efficiency benchmarks, robustness tests, multi-seed runs | ⏳ Pending |
 | Paper | 🚧 Draft in [`paper/`](paper/) |
 
@@ -192,6 +192,77 @@ All runs below use the 30-epoch budget. Every run except the scratch CNN stopped
 
 </details>
 
+## Interpretability (Grad-CAM)
+
+[`07_gradcam_interpretability.ipynb`](notebooks/07_gradcam_interpretability.ipynb) applies Grad-CAM (Selvaraju et al., 2017, [`selvaraju2017gradcam`](paper/references.bib)) to the saved weights of 13 runs (all except the extended scratch run). Nothing is retrained. Grad-CAM weights the last spatial feature map by the gradient of a class score, which shows which image regions drive that score.
+
+| Model | Target layer | CAM grid |
+|---|---|---|
+| EfficientNetV2-S | `bn2` (after `conv_head`) | 7×7 |
+| ConvNeXtV2-T | `stages[-1]` | 7×7 |
+| ViT-B/16 | `blocks[-1].norm1`, patch tokens reshaped (CLS token dropped) | 14×14 |
+| MobileNetV3-L | `blocks[-1]` (`conv_head` acts on the pooled vector) | 7×7 |
+| CNN (scratch) | Last ReLU before the final max-pool | 14×14 |
+
+**Sanity check.** Each reloaded model was run on 256 test images, and its predictions match the saved `preds.npz` for all 13 runs (100% agreement).
+
+**Image set.** All 6,034 test images of the current split. No model was trained on them.
+
+### Leaf focus
+
+To measure whether the models look at the leaf or the background, a colour-based mask separates the leaf from the plain studio backdrop. It is applied to 680 grape, potato and tomato images, 40 per class for 17 classes (corn images are close-ups and are excluded). On average the leaf covers 46% of the image. Two scores per image:
+
+- **Leaf energy:** share of the CAM's total mass that falls on the leaf. Above 0.46 means the model prefers the leaf to the background.
+- **Peak on leaf** ("pointing game"): whether the CAM's maximum lies on the leaf.
+
+Source: [`results/gradcam/leaf_focus_summary.csv`](results/gradcam/leaf_focus_summary.csv).
+
+| Model | Leaf energy: FE → partial → full | Peak on leaf: FE → partial → full |
+|---|---|---|
+| EfficientNetV2-S | 0.58 → 0.62 → 0.63 | 88% → **94%** → 94% |
+| ConvNeXtV2-T | 0.60 → 0.64 → 0.63 | 72% → 80% → 81% |
+| ViT-B/16 | 0.72 → **0.83** → 0.82 | 80% → 92% → 91% |
+| MobileNetV3-L | 0.65 → 0.70 → 0.69 | 87% → 92% → 93% |
+| *CNN (scratch)* | *0.65* | *90%* |
+
+![Grad-CAM leaf focus per run](results/figures/gradcam_leaf_focus.png)
+
+### Findings
+
+- **Every model looks at the leaf more than at the background.** Leaf energy is between 0.58 and 0.83 for all 13 runs, above the 0.46 leaf area, and the CAM peak lies on the leaf in 72%–94% of images.
+- **Fine-tuning moves attention onto the leaf.** For every model, both fine-tuned runs score higher than feature extraction on both measures. The largest gains are ViT (leaf energy 0.72 → 0.83, peak 80% → 92%) and ConvNeXtV2 (peak 72% → 80%). Frozen ImageNet features spread part of their evidence over the backdrop.
+- **Partial and full fine-tuning focus on the leaf equally.** For every model the two differ by about 0.01 in leaf energy and at most 1 point in peak on leaf.
+- **ViT-B/16 puts the most CAM energy on the leaf** (0.83 for partial, the most accurate run). The fine-tuned EfficientNetV2-S runs have the highest peak on leaf (94%). Their coarser 7×7 maps spill over leaf edges, which lowers leaf energy but matters less for the peak (see [Limitations](#limitations)).
+- **The scratch CNN focuses on the leaf about as well as the fine-tuned CNNs** (leaf energy 0.65, peak 90%). Its CAM peak lands on the leaf more often than for any frozen backbone (72%–88%). Its lower accuracy does not come from looking at the background.
+- **The hardest classes are confused in pairs, mostly in one direction.** ViT-B/16 partial makes 70 errors on the four hardest tomato classes. 45 of them are Leaf Mold ↔ Late Blight, and 38 of those are Late Blight predicted as Leaf Mold. The next most frequent are Septoria Leaf Spot → Bacterial Spot (6) and Early Blight ↔ Late Blight (7).
+- **Pre-training fixes almost half of the scratch CNN's errors.** 97 of its 205 test errors are classified correctly by all four transfer models shown in the gallery.
+- **Wrong predictions tend to look less at the leaf.** In 12 of the 13 runs, wrong predictions put less CAM energy on the leaf than correct ones. The gap ranges from small (ViT-B/16 full: 0.82 vs 0.81) to large (ConvNeXtV2-T full: 0.63 vs 0.44; ViT-B/16 partial: 0.83 vs 0.60). ConvNeXtV2 feature extraction is the exception (0.60 vs 0.60). Each run has only 7–26 errors among these 680 images, so this is a tendency, not a firm result.
+
+<details>
+<summary>Grad-CAM figures</summary>
+
+**Gallery:** one correctly classified image for two classes per crop. Columns: the most accurate run of each model, ViT-B/16 partial, ConvNeXtV2-T partial, EfficientNetV2-S partial, MobileNetV3-L full, and the CNN (scratch).
+
+![Grad-CAM gallery](results/figures/gradcam_gallery.png)
+
+**Strategies:** the same images through feature extraction, partial and full fine-tuning (frame: green = correct, red = wrong).
+
+![Grad-CAM per strategy](results/figures/gradcam_strategies.png)
+
+**Hard tomato classes:** ViT-B/16 partial errors, with the CAM for the predicted (wrong) class and for the true class.
+
+![Grad-CAM hard classes](results/figures/gradcam_hard_classes.png)
+
+**Scratch vs transfer:** images the scratch CNN misclassifies and every transfer model gets right.
+
+![Grad-CAM scratch vs transfer](results/figures/gradcam_scratch_vs_transfer.png)
+
+**Leaf masks** used for the leaf-focus scores (backdrop darkened).
+
+![Leaf masks](results/figures/gradcam_leaf_masks.png)
+
+</details>
+
 ## Repository Structure
 
 ```text
@@ -216,7 +287,7 @@ All runs below use the 30-epoch budget. Every run except the scratch CNN stopped
 │   ├── <model>_<strategy>/    # config_used.yaml, history.csv, metrics.json, preds.npz (+ model.pt, git-ignored)
 │   ├── cnn_scratch[_extended]/ # same files for the baseline (+ norm_stats.json)
 │   ├── figures/               # Curves, confusion matrices, dataset plots, Grad-CAM figures
-│   ├── gradcam/               # Grad-CAM leaf-focus tables
+│   ├── gradcam/               # Leaf-focus tables (per image, per run)
 │   ├── split_counts.csv
 │   └── summary.csv            # One row per run
 ├── mlflow.db, mlruns/         # MLflow runs and artifacts
@@ -261,6 +332,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db
 - **Partial fine-tuning is not equally deep.** It trains 91–95% of the parameters for EfficientNetV2 and ConvNeXtV2, 81% for MobileNetV3, but 50% for ViT, because ViT's blocks are all the same size.
 - **The scratch baseline is one untuned design.** The CNN uses the shared recipe (no augmentation and no learning-rate schedule) and a single architecture. A tuned scratch model would probably narrow the gap, so the gains above measure pre-training under this recipe, not its upper bound.
 - **`data/splits/norm_stats.json` has a wrong `dataset` entry.** It gives a mean of 0.1672 for all three channels, while the training split's real mean is about (0.456, 0.482, 0.399). No result depends on it: notebooks 02–05 use their backbones' statistics, and notebook 06 computes its own.
+- **Grad-CAM scores are approximate.** The leaf mask is a colour heuristic (it can miss pale or heavily diseased tissue), corn is excluded, and 7×7 CAMs (EfficientNetV2, ConvNeXtV2, MobileNetV3) spill over leaf edges more than 14×14 ones (ViT, scratch CNN) once upsampled, which slightly lowers their leaf energy. The leaf-focus scores use 680 images (40 per class), so each run has only 7–26 errors in that set.
 - **Controlled imagery.** Most images are lab-style leaf photos, which may not generalize to field conditions.
 
 ## Research Team

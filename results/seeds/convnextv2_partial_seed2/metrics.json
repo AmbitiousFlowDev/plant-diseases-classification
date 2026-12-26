@@ -1,0 +1,15 @@
+{
+  "accuracy": 0.9814385150812065,
+  "precision": 0.9860027251884176,
+  "recall": 0.9858118479654284,
+  "f1": 0.9858012672293197,
+  "auc": 0.999557221755674,
+  "params_total": 27882645,
+  "params_trainable": 26641557,
+  "model": "ConvNeXtV2-T",
+  "strategy": "partial",
+  "seed": 2,
+  "training_time_s": 980.7,
+  "epochs_run": 9,
+  "best_epoch": 4
+}

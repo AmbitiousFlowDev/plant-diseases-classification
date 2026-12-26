@@ -1,0 +1,14 @@
+{
+  "accuracy": 0.9821014252568777,
+  "precision": 0.9862525300165728,
+  "recall": 0.9858505550283387,
+  "f1": 0.9857734032426974,
+  "auc": 0.9997193805287785,
+  "params_total": 85814805,
+  "params_trainable": 85814805,
+  "model": "vit_base_patch16_224.augreg2_in21k_ft_in1k",
+  "strategy": "full",
+  "training_time_s": 1725.8,
+  "epochs_run": 8,
+  "best_epoch": 3
+}

@@ -1,0 +1,14 @@
+{
+  "accuracy": 0.9797812396420285,
+  "precision": 0.9843676293049235,
+  "recall": 0.9840727465623096,
+  "f1": 0.9841009538038912,
+  "auc": 0.9996114564747274,
+  "params_total": 27882645,
+  "params_trainable": 26641557,
+  "model": "convnextv2_tiny.fcmae_ft_in22k_in1k",
+  "strategy": "partial",
+  "training_time_s": 958.7,
+  "epochs_run": 9,
+  "best_epoch": 4
+}

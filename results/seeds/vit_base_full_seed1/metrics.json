@@ -1,0 +1,15 @@
+{
+  "accuracy": 0.9837587006960556,
+  "precision": 0.9877443557505666,
+  "recall": 0.9878954843185535,
+  "f1": 0.9877750646188064,
+  "auc": 0.9997570965288991,
+  "params_total": 85814805,
+  "params_trainable": 85814805,
+  "model": "ViT-B/16",
+  "strategy": "full",
+  "seed": 1,
+  "training_time_s": 1402.1,
+  "epochs_run": 9,
+  "best_epoch": 4
+}

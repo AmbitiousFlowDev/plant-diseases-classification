@@ -1,14 +1,14 @@
 {
-  "accuracy": 0.9489559164733179,
-  "precision": 0.9593849499803335,
-  "recall": 0.9598068192569474,
-  "f1": 0.959495555603324,
-  "auc": 0.9985820356646942,
+  "accuracy": 0.9527676499834272,
+  "precision": 0.963518501615101,
+  "recall": 0.9621025688712459,
+  "f1": 0.9626979425553446,
+  "auc": 0.998872633747813,
   "params_total": 20204389,
   "params_trainable": 26901,
   "model": "tf_efficientnetv2_s",
   "strategy": "feature_extraction",
-  "training_time_s": 1363.9,
-  "epochs_run": 15,
-  "best_epoch": 12
+  "training_time_s": 1343.3,
+  "epochs_run": 21,
+  "best_epoch": 16
 }

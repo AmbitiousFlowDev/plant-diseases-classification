@@ -1,0 +1,15 @@
+{
+  "accuracy": 0.9552535631421942,
+  "precision": 0.9637118229242562,
+  "recall": 0.9654247923604434,
+  "f1": 0.9644494302001131,
+  "auc": 0.9986285292097343,
+  "params_total": 4228933,
+  "params_trainable": 26901,
+  "model": "MobileNetV3-L",
+  "strategy": "feature_extraction",
+  "seed": 2,
+  "training_time_s": 574.4,
+  "epochs_run": 22,
+  "best_epoch": 17
+}

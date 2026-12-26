@@ -1,0 +1,17 @@
+a,b,diff_pt,a_range,b_range,ranges_overlap,seeds
+efficientnetv2_partial,efficientnetv2_full,-0.183339944730454,95.65–95.91,95.91–96.04,True,3/3
+convnextv2_partial,convnextv2_full,0.3756675615980143,96.53–97.23,96.06–97.01,True,3/3
+vit_base_partial,vit_base_full,0.0031915251874514716,96.99–97.69,97.19–97.45,True,3/3
+mobilenetv3large_partial,mobilenetv3large_full,0.059125604087151284,94.45–95.86,94.76–95.31,True,3/3
+efficientnetv2_partial,efficientnetv2_feature_extraction,1.5275619552290731,95.65–95.91,93.96–94.52,False,3/3
+convnextv2_partial,convnextv2_feature_extraction,2.1903808299847394,96.53–97.23,94.46–94.91,False,3/3
+vit_base_partial,vit_base_feature_extraction,2.079782405257724,96.99–97.69,94.45–95.80,False,3/3
+mobilenetv3large_partial,mobilenetv3large_feature_extraction,0.9751685183822523,94.45–95.86,93.70–94.55,True,3/3
+efficientnetv2_feature_extraction,cnn_scratch,-0.9247029950554375,93.96–94.52,94.54–95.59,False,3/3
+convnextv2_feature_extraction,cnn_scratch,-0.5252572618856366,94.46–94.91,94.54–95.59,True,3/3
+vit_base_feature_extraction,cnn_scratch,0.009404386635702977,94.45–95.80,94.54–95.59,True,3/3
+mobilenetv3large_feature_extraction,cnn_scratch,-1.1512179668487388,93.70–94.55,94.54–95.59,True,3/3
+vit_base_partial,convnextv2_partial,0.42406322379432426,96.99–97.69,96.53–97.23,True,3/3
+mobilenetv3large_full,efficientnetv2_partial,-0.8380340127272734,94.76–95.31,95.65–95.91,False,3/3
+mobilenetv3large_partial,cnn_scratch,-0.1760494484664865,94.45–95.86,94.54–95.59,True,3/3
+mobilenetv3large_full,cnn_scratch,-0.2351750525536378,94.76–95.31,94.54–95.59,True,3/3

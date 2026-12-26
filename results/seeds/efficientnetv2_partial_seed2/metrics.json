@@ -1,0 +1,15 @@
+{
+  "accuracy": 0.971163407358303,
+  "precision": 0.9776732074275568,
+  "recall": 0.9760773498353191,
+  "f1": 0.9767966231579683,
+  "auc": 0.9994413659010083,
+  "params_total": 20204389,
+  "params_trainable": 18382813,
+  "model": "EfficientNetV2-S",
+  "strategy": "partial",
+  "seed": 2,
+  "training_time_s": 1467.5,
+  "epochs_run": 18,
+  "best_epoch": 13
+}

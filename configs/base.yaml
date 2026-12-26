@@ -1,7 +1,7 @@
 seed: 42
 img_size: 224
 batch_size: 32
-epochs: 15
+epochs: 30
 optimizer: adam
 lr_feature_extraction: 1.0e-3
 lr_finetune: 1.0e-5

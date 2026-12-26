@@ -1,1 +1,1236 @@
-% English paper - follow the brief's section order I..VII
+\documentclass[11pt,a4paper]{article}
+
+% ============================================================================
+% Encoding, Language, and Typography (pdfLaTeX)
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\emergencystretch=1em
+
+% ============================================================================
+% Page Layout, Headers, Footers, and TOC Formatting
+% ============================================================================
+\usepackage[a4paper, margin=2.0cm, headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tocloft}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\setlength{\cftsecnumwidth}{2.5em}
+\setlength{\cftsubsecnumwidth}{3.5em}
+\setlength{\cftsubsubsecnumwidth}{4.5em}
+
+\fancyhf{}
+\fancyhead[L]{\footnotesize Comparative Study of Transfer Learning for Plant Disease Detection}
+\fancyhead[R]{\footnotesize Master ISI S3, FSSM}
+\fancyfoot[C]{\small Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ============================================================================
+% Mathematics, Tables, Figures, and Floats
+% ============================================================================
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\definecolor{NavyBlue}{RGB}{24, 58, 102}
+
+% ============================================================================
+% Hyperlinks and URL Wrapping (load last)
+% ============================================================================
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=NavyBlue,
+  urlcolor=NavyBlue
+]{hyperref}
+
+\hypersetup{
+  pdftitle={Comparative Study of Transfer Learning Models for Plant Disease Detection and Classification},
+  pdfauthor={Saad eddine Laakik, Mohamed Lafrouh, Oussama Achiban}
+}
+
+% ============================================================================
+% Document Start
+% ============================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% Title Page
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \includegraphics[width=0.5\linewidth,height=0.18\textheight,keepaspectratio]{assets/logo-uca.png}\\[0.6cm]
+
+  {\large\textsc{Universit\'e Cadi Ayyad}}\\[0.2cm]
+  {\large\textsc{Facult\'e des Sciences Semlalia -- Marrakech}}\\[0.15cm]
+  {\normalsize D\'epartement d'Informatique}
+  \vspace{1.0cm}
+  {\normalsize Master ISI S3, Deep Learning Project (Transfer Learning)}\\
+  {\normalsize Academic Year: 2026--2027}
+
+  \vspace{1.6cm}
+  \rule{\linewidth}{1.2pt}\\[0.5cm]
+  {\LARGE\bfseries Comparative Study of Transfer Learning Models for Plant Disease Detection and Classification\par}
+  \vspace{0.4cm}
+  {\large Feature Extraction, Partial Fine-Tuning, and Full Fine-Tuning across EfficientNetV2-S, MobileNetV3-Large, ConvNeXtV2-Tiny, and ViT-Base/16\par}
+  \vspace{0.4cm}
+  \rule{\linewidth}{1.2pt}
+
+  \vspace{1.8cm}
+  \begin{minipage}[t]{0.48\linewidth}
+    \raggedright
+    \textbf{Prepared by:}\\[0.3cm]
+    Saad eddine LAAKIK\\
+    Mohamed LAFROUH\\
+    Oussama ACHIBAN
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \raggedleft
+    \textbf{Supervised by:}\\[0.3cm]
+    Pr. Mustapha AATILA
+  \end{minipage}
+
+  \vspace{1.6cm}
+  \textbf{GitHub Repository:}\\
+  \url{https://github.com/AmbitiousFlowDev/plant-diseases-classification}
+
+  \vfill
+  {\normalsize Marrakech, Morocco}
+\end{titlepage}
+
+% ----------------------------------------------------------------------------
+% Abstract, Keywords, and Repository Link
+% ----------------------------------------------------------------------------
+\pagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\begin{abstract}
+This study evaluates transfer learning for automated plant leaf disease classification across four pre-trained vision architectures (EfficientNetV2-S, ConvNeXtV2-Tiny, ViT-Base/16, and MobileNetV3-Large) under three adaptation strategies (feature extraction, partial fine-tuning, and full fine-tuning), benchmarked against a custom convolutional neural network (CNN) trained from scratch. All controlled runs share an identical 70/15/15 stratified split of a 40,223-image, 21-class leaf disease dataset~\cite{moazawadali_plant_leaf_diseases} (28,156 training, 6,033 validation, and 6,034 test images), a common input size ($224 \times 224$), Adam optimization, and a 30-epoch ceiling with early stopping. In addition to test accuracy, we measure computational efficiency, synthetic image corruption robustness across seven perturbations and five severity levels~\cite{hendrycks2019benchmarking}, train--test near-duplicate leakage, three-seed training stability, and Gradient-weighted Class Activation Mapping (Grad-CAM) leaf localization~\cite{selvaraju2017gradcam}. On the single-seed held-out test set, ViT-Base/16 partial fine-tuning reaches 98.57\% accuracy (macro-F1 0.9893), ahead of ViT-Base/16 full fine-tuning (98.21\%), ConvNeXtV2-Tiny partial fine-tuning (97.98\%), and the scratch CNN (96.60\%). However, near-duplicate analysis reveals that 34.7\% of test images (2,093/6,034) have a training copy, inflating reported accuracies by 0.61 to 1.93 percentage points, and three-seed replication shows run-to-run standard deviations up to 0.74 percentage points on leak-free estimates. After controlling for leakage across three seeds, ViT-Base/16 partial ($97.29 \pm 0.36\%$) and full ($97.28 \pm 0.14\%$) tie at the top, followed by ConvNeXtV2-Tiny partial ($96.86 \pm 0.35\%$) and EfficientNetV2-S ($95.98\%$ full, $95.80\%$ partial), whereas frozen feature extraction (94.05\%--95.21\%) underperforms or merely matches the scratch CNN ($95.20 \pm 0.57\%$). Corruption testing separates the models far more than clean accuracy does: LayerNorm-based models hold up well (ViT-Base/16 partial mCA 85.12\%, mCE 0.257; ConvNeXtV2-Tiny partial mCA 76.66\%, mCE 0.405), while BatchNorm-based full fine-tuning collapses under noise and contrast shifts (MobileNetV3-Large full mCA 39.25\%, below the scratch CNN at 39.82\%). Considering accuracy, compute, robustness, and Grad-CAM leaf energy (0.830), partial fine-tuning of pre-trained backbones gives the best overall trade-off. MobileNetV3-Large partial fine-tuning is the fastest option on CPU (12.49~ms/image, 0.43~GFLOPs) when moderate corruption resilience is prioritized over peak accuracy.
+\end{abstract}
+
+\noindent\textbf{Keywords:}
+Transfer Learning; Plant Disease Classification; Fine-Tuning; Vision Transformer; Corruption Robustness; Data Leakage; Grad-CAM.
+
+\medskip
+\noindent\textbf{Project GitHub Repository:}
+\url{https://github.com/AmbitiousFlowDev/plant-diseases-classification}
+
+\clearpage
+
+% ----------------------------------------------------------------------------
+% Table of Contents, List of Figures, and List of Tables
+% ----------------------------------------------------------------------------
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% ----------------------------------------------------------------------------
+% Main Body
+% ----------------------------------------------------------------------------
+\pagestyle{fancy}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:introduction}
+Automated visual diagnosis of foliar diseases is a major research topic in precision agriculture, but benchmark accuracy alone says little about how deep neural networks behave under real deployment constraints.
+
+\subsection{Context and Motivation}
+\label{subsec:context}
+Crop pathogens and pests cause persistent yield losses in staple food crops worldwide, threatening both food security and farmer livelihoods~\cite{savary2019global}. Identifying foliar symptoms early and accurately allows targeted intervention, reducing unnecessary pesticide application and curbing outbreak spread. Historically, disease scouting has relied on manual visual inspection by agronomists or laboratory assays. While accurate, manual inspection is labor-intensive, subject to inter-observer variability, slow to scale across large cultivated areas, and often inaccessible to smallholder farmers~\cite{barbedo2016review,mohanty2016deep}.
+
+Advances in computer vision and deep learning have enabled smartphone- and camera-assisted plant disease diagnosis directly from visible-range leaf photographs~\cite{mohanty2016deep,ferentinos2018deep}. Convolutional neural networks (CNNs) and Vision Transformers (ViTs) learn discriminative lesion color, texture, and shape representations directly from pixels, so no handcrafted feature pipeline is needed~\cite{barbedo2016review}. However, training high-capacity neural networks from scratch demands large, well-curated labeled datasets and substantial compute. Transfer learning, which reuses weights pre-trained on large general-purpose visual corpora such as ImageNet and adapts them to foliar pathology, offers faster convergence and stronger visual priors~\cite{pan2010survey,yosinski2014transferable,too2019comparative}.
+
+Transfer learning is widely used in agricultural vision, but two practical gaps call for stricter evaluation. First, practitioners must choose not only among diverse backbone families (lightweight CNNs, modernized ConvNets, and Vision Transformers) but also among adaptation depths (frozen feature extraction, partial fine-tuning, and full fine-tuning), where optimal choices depend jointly on accuracy, latency, memory footprint, and robustness to imaging degradations. Second, many public leaf-disease repositories contain pre-augmented copies of the same underlying leaf photograph; naive file-level splitting can leak near-duplicates across training and test sets, inflating single-seed accuracy and distorting model rankings.
+
+\subsection{Problem Statement}
+\label{subsec:problem-statement}
+We formulate automated foliar disease identification as a multi-class supervised image classification task on the 40,223-image \texttt{Plant\_Leaf\_Diseases} dataset~\cite{moazawadali_plant_leaf_diseases}.
+
+\begin{itemize}
+  \item \textbf{Inputs:} Standard RGB leaf photographs resized to a uniform spatial budget $x \in \mathbb{R}^{224 \times 224 \times 3}$ and channel-normalized according to each architecture's input statistics.
+  \item \textbf{Outputs:} A discrete class prediction $\hat{y} \in \{1, \dots, K\}$ with $K = 21$ and a posterior probability vector $\hat{p}(x) \in \Delta^{K-1}$ over all crop--disease categories.
+  \item \textbf{Classes:} Twenty-one categories spanning four crops, namely Corn (4 classes), Grape (4 classes), Potato (3 classes), and Tomato (10 classes), with four healthy classes and 17 distinct fungal, bacterial, viral, or pest-induced foliar pathologies, with a $3.24\times$ class-frequency imbalance (1,000 to 3,235 images per class).
+  \item \textbf{Constraints:} All models are evaluated under a controlled training budget (batch size 32, Adam optimization, maximum 30 epochs with early stopping) on single-GPU desktop hardware, subject to deployment trade-offs across model size, CPU/GPU latency, VRAM usage, resilience to synthetic imaging corruptions~\cite{hendrycks2019benchmarking}, and susceptibility to file-level near-duplicate train--test leakage.
+\end{itemize}
+
+\noindent\textbf{Objectives and Research Questions.} The primary objective of this study is to compare, on several criteria, transfer learning backbones and adaptation regimes for plant leaf disease classification. Specifically, we investigate four research questions:
+\begin{enumerate}
+  \item \textbf{RQ1 (Transfer vs. Scratch and Adaptation Regime):} Under an identical data split and training budget, do pre-trained architectures outperform a custom CNN trained from scratch, and how do frozen feature extraction, partial fine-tuning, and full fine-tuning compare?
+  \item \textbf{RQ2 (Accuracy--Efficiency Trade-Off):} How do EfficientNetV2-S, MobileNetV3-Large, ConvNeXtV2-Tiny, and ViT-Base/16 balance classification accuracy against parameter count, FLOPs, GPU training compute, VRAM, and CPU/GPU inference latency?
+  \item \textbf{RQ3 (Robustness and Evaluation Integrity):} How strongly do synthetic image corruptions~\cite{hendrycks2019benchmarking}, train--test near-duplicate leakage, and multi-seed optimization variance impact absolute performance and relative model rankings?
+  \item \textbf{RQ4 (Spatial Interpretability):} Do fine-tuned transfer models attend more tightly to foreground leaf tissue than frozen feature extractors or a from-scratch CNN under Grad-CAM analysis~\cite{selvaraju2017gradcam}?
+\end{enumerate}
+
+\noindent\textbf{Evaluation Criteria.} Because class sizes are imbalanced and clean accuracy can mask fragility, models are assessed jointly via overall accuracy, macro-averaged precision, recall, F1-score, and one-vs-rest AUC; hardware-benchmarked latency, throughput, VRAM, and GPU compute minutes; mean corrupted accuracy ($\mathrm{mCA}$), relative retention ($\mathrm{Rel}$), and mean corruption error ($\mathrm{mCE}$); post-hoc leak-free reweighted accuracy across three random seeds; and quantitative Grad-CAM leaf energy, focus ratio, and peak-on-leaf localization. Exact metric definitions are provided in Section~\ref{subsec:evaluation-metrics}.
+
+\subsection{Contributions}
+\label{subsec:contributions}
+This work makes five main contributions:
+\begin{itemize}
+  \item A controlled comparison of four pre-trained vision architectures (EfficientNetV2-S, ConvNeXtV2-Tiny, ViT-Base/16, and MobileNetV3-Large) under feature extraction, partial fine-tuning, and full fine-tuning against a custom CNN trained from scratch (including an extended 40-epoch scratch check).
+  \item Controlled inference and training efficiency profiling separating pure GPU compute from wall-clock I/O overhead across CPU and GPU regimes.
+  \item A synthetic corruption robustness benchmark covering seven perturbation families across five severity levels~\cite{hendrycks2019benchmarking}, showing large differences in fragility between architectures and strategies that clean lab accuracy hides.
+  \item A quantitative train--test near-duplicate leakage audit and three-seed replication study showing how leakage and random seed variance alter apparent model rankings.
+  \item Qualitative and quantitative Grad-CAM interpretability analyses~\cite{selvaraju2017gradcam} evaluating whether higher accuracy corresponds to stronger foreground leaf localization.
+\end{itemize}
+
+\subsection{Paper Organization}
+\label{subsec:organization}
+The remainder of this report is organized as follows. Section~\ref{sec:state-of-the-art} reviews classical methods, CNNs, transfer learning, the four evaluated architectures, and related plant-disease studies. Section~\ref{sec:methodology} details the dataset splits, preprocessing, architectures, adaptation regimes, training configuration, and evaluation metrics. Section~\ref{sec:technical-environment} describes the hardware platform, operating environment, and Python software stack. Section~\ref{sec:results} presents the empirical results across convergence, confusion patterns, overall accuracy, efficiency, corruption robustness, data leakage, and multi-seed stability. Section~\ref{sec:interpretability} analyzes model attention via Grad-CAM. Section~\ref{sec:discussion} synthesizes trade-offs, limitations, and perspectives, and Section~\ref{sec:conclusion} concludes with key findings and future work.
+
+\FloatBarrier
+
+% ============================================================================
+\section{State of the Art}
+\label{sec:state-of-the-art}
+Image-based plant disease recognition has moved from classical feature engineering to deep transfer learning.
+
+\subsection{From Classical Image Processing to Deep Transfer Learning}
+\label{subsec:plant-disease-detection}
+\noindent\textbf{Classical Computer Vision Pipelines.} Early automated plant disease systems followed a sequential multi-stage pipeline: image acquisition, color-space conversion (e.g., RGB to HSI or CIELAB), lesion segmentation via thresholding, clustering, or evolutionary optimization, extraction of handcrafted color, shape, and texture descriptors (such as color co-occurrence matrices), and classification via support vector machines (SVMs), $k$-nearest neighbors, or shallow neural networks~\cite{barbedo2016review,singh2017detection}. While computationally lightweight and interpretable, classical pipelines degrade sharply under uncontrolled illumination, specular reflections, complex soil or foliage backgrounds, and simultaneous multi-symptom overlap, because segmentation errors propagate irreversibly into downstream classification~\cite{barbedo2016review}.
+
+\medskip
+\noindent\textbf{Convolutional Neural Networks (CNNs).} The breakthrough of deep CNNs on ImageNet~\cite{krizhevsky2012imagenet}, followed by residual shortcut architectures such as ResNet that solved deep optimization degradation~\cite{he2016deep}, moved visual recognition toward end-to-end learning from raw RGB pixels. By stacking local receptive fields with weight sharing and spatial pooling, CNNs automatically learn hierarchical edge, lesion-texture, and foliar-pattern filters without manual lesion segmentation.
+
+\medskip
+\noindent\textbf{Transfer Learning.} Training deep networks from random initialization typically requires very large labeled corpora to avoid overfitting~\cite{barbedo2018impact}. Transfer learning mitigates domain data scarcity by reusing representations learned on a large source task (typically ImageNet-1k or ImageNet-21k/22k) for a target task~\cite{pan2010survey}. Yosinski et al.~\cite{yosinski2014transferable} showed that early layers of deep vision networks learn generic, task-agnostic color and edge detectors, whereas deeper layers specialize toward source-task semantics, and that initializing from transferred weights followed by fine-tuning consistently generalizes better than random initialization. In practice, this yields three canonical adaptation regimes: (i)~\emph{feature extraction} (freezing the backbone and training only a linear classifier head), (ii)~\emph{partial fine-tuning} (unfreezing upper semantic stages alongside the classifier), and (iii)~\emph{full fine-tuning} (updating all parameters end-to-end at a reduced learning rate).
+
+\subsection{Evaluated Vision Backbone Architectures}
+\label{subsec:evaluated-architectures}
+Instead of older CNNs such as AlexNet or VGG, this study benchmarks four modern architectures with distinct inductive biases, normalization schemes, and compute targets:
+\begin{itemize}
+  \item \textbf{MobileNetV3-Large}~\cite{howard2019searching}: Designed via hardware-aware neural architecture search (NAS) and NetAdapt for low-latency mobile and CPU execution. It combines inverted residual bottlenecks, depthwise separable convolutions, Squeeze-and-Excitation (SE) channel attention, hard-swish non-linearities, and Batch Normalization (BatchNorm).
+  \item \textbf{EfficientNetV2-S}~\cite{tan2021efficientnetv2}: Developed via training-aware NAS and compound scaling to accelerate both training and inference. It replaces early depthwise MBConv layers with Fused-MBConv blocks to better utilize accelerator hardware while retaining MBConv blocks and BatchNorm in deeper stages.
+  \item \textbf{ConvNeXtV2-Tiny}~\cite{woo2023convnextv2}: A modernized pure ConvNet pairing large $7 \times 7$ depthwise convolutions, inverted bottlenecks, Layer Normalization (LayerNorm), and Global Response Normalization (GRN) with self-supervised Fully Convolutional Masked Autoencoder (FCMAE) pre-training to prevent feature collapse across channels.
+  \item \textbf{ViT-Base/16}~\cite{dosovitskiy2021vit}: A pure Vision Transformer that partitions a $224 \times 224$ input image into a $14 \times 14$ grid of non-overlapping $16 \times 16$ patches, linearly projects each patch into a token sequence with positional embeddings, and processes them through 12 multi-head self-attention encoder blocks with LayerNorm. ViT trades strong convolutional locality bias for global receptive fields across the entire leaf.
+\end{itemize}
+
+\subsection{Recent Works}
+\label{subsec:recent-works}
+Deep transfer learning has produced high classification accuracies on public leaf-disease repositories, and has also exposed serious generalization problems. Mohanty et al.~\cite{mohanty2016deep} trained AlexNet and GoogLeNet on 54,306 controlled PlantVillage images across 14 crops and 26 diseases (38 classes), achieving 99.35\% test accuracy with transfer learning yet documenting a steep drop to 31.4\% when evaluated on external field images collected online. Ferentinos~\cite{ferentinos2018deep} expanded evaluation to 87,848 images across 25 crops and 58 classes, reaching 99.53\% success with VGG, while similarly observing severe degradation when training exclusively on laboratory images and testing on field photos.
+
+Barbedo~\cite{barbedo2018impact} systematically investigated dataset size and variety across 12 plant species using GoogLeNet transfer learning, demonstrating that sample diversity and background conditions often matter more than raw dataset volume. Too et al.~\cite{too2019comparative} compared fine-tuned VGG-16, Inception-V4, ResNet, and DenseNet architectures on the 38-class PlantVillage benchmark, reporting 99.75\% test accuracy for DenseNet-121. To quantify the laboratory-to-field gap, Singh et al.~\cite{singh2020plantdoc} introduced the in-the-wild PlantDoc dataset and showed that incorporating field imagery improves real-world classification accuracy by up to 31\% over laboratory-only training. More recently, Atila et al.~\cite{atila2021plant} evaluated EfficientNet models on original and augmented PlantVillage splits (reaching 99.91\% and 99.97\% accuracy, respectively), and Borhani et al.~\cite{borhani2022deep} investigated lightweight Vision Transformer and hybrid CNN--ViT architectures across multiple crop-disease datasets, finding that self-attention blocks improve classification accuracy while slowing inference relative to pure CNNs.
+
+Table~\ref{tab:recent-works} summarizes these representative studies. Because each study uses different datasets, class counts, split protocols, and augmentation pipelines, reported accuracies are given for context only and cannot be compared directly with our controlled 21-class results.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption[Representative peer-reviewed studies on automated plant disease detection and classification]{Representative peer-reviewed studies on automated plant disease detection and classification. Reported scores come from different datasets, class counts, and split protocols and are not directly comparable to our 21-class benchmark.}
+  \label{tab:recent-works}
+  \begin{tabularx}{\linewidth}{@{}l c L L c L@{}}
+    \toprule
+    \textbf{Ref.} & \textbf{Year} & \textbf{Dataset} & \textbf{Model(s)} & \textbf{Reported Acc.} & \textbf{Key Findings / Limitations} \\
+    \midrule
+    Singh \& Misra~\cite{singh2017detection} & 2017 & Small multi-crop leaf sets & GA segmentation + SVM/MD & -- & Classical handcrafted pipeline; relies on controlled segmentation and small sample sets. \\
+    Mohanty et al.~\cite{mohanty2016deep} & 2016 & PlantVillage (54,306 img, 38 cls) & AlexNet, GoogLeNet & 99.35\% & Drops to 31.4\% on external field images; no corruption or duplicate audit. \\
+    Ferentinos~\cite{ferentinos2018deep} & 2018 & Open DB (87,848 img, 58 cls) & AlexNet, VGG, GoogLeNet & 99.53\% & High lab accuracy, but severe drop when lab-trained models face field imagery. \\
+    Barbedo~\cite{barbedo2018impact} & 2018 & 12-species multi-condition DB & GoogLeNet (transfer) & Varies & Shows dataset diversity limits transfer performance more than raw count alone. \\
+    Too et al.~\cite{too2019comparative} & 2019 & PlantVillage (38 classes) & VGG-16, ResNet, Inception-V4, DenseNet-121 & 99.75\% & Compares legacy CNNs on clean single-split lab data; no robustness or latency study. \\
+    Singh et al.~\cite{singh2020plantdoc} & 2020 & PlantDoc (in-the-wild field) & VGG-16, Inception-ResNet-V2, etc. & Up to +31\% gain & Demonstrates lab-to-field domain shift; smaller curated dataset than PlantVillage. \\
+    Atila et al.~\cite{atila2021plant} & 2021 & PlantVillage (orig. \& aug.) & EfficientNet (B0--B7) & 99.91\% / 99.97\% & File-level split on augmented data risks near-duplicate leakage; no corruption test. \\
+    Borhani et al.~\cite{borhani2022deep} & 2022 & Multi-dataset (Wheat Rust, PlantVillage, etc.) & Lightweight ViT, CNN, CNN--ViT & Varies & Shows attention boosts accuracy but slows inference; no multi-seed or leakage audit. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Positioning of This Study}
+\label{subsec:positioning}
+Reviewing Table~\ref{tab:recent-works} shows four recurring methodological gaps in the plant-disease transfer learning literature:
+\begin{enumerate}
+  \item \textbf{Incomplete strategy-by-architecture matrices:} Most prior works evaluate only full fine-tuning or compare older CNN families without systematically contrasting frozen feature extraction, partial fine-tuning, and full fine-tuning across both modern CNNs (EfficientNetV2, MobileNetV3, ConvNeXtV2) and Vision Transformers (ViT) under one unified training protocol.
+  \item \textbf{Unexamined near-duplicate leakage and seed variance:} Pre-augmented Kaggle and PlantVillage derivatives routinely contain multiple transformed copies of the same leaf; single-seed accuracy on naive file-level splits can mask substantial memorization inflation and run-to-run variance.
+  \item \textbf{Clean-only evaluation without corruption stress-testing:} Studies rarely measure how normalization layers (BatchNorm vs. LayerNorm) and fine-tuning depth behave under systematic noise, blur, illumination, contrast, and compression shifts~\cite{hendrycks2019benchmarking}.
+  \item \textbf{Disconnected efficiency and interpretability evaluation:} Accuracy comparisons rarely separate pure GPU compute from wall-clock I/O latency or quantify whether higher accuracy corresponds to tighter foreground leaf attention via Grad-CAM~\cite{selvaraju2017gradcam}.
+\end{enumerate}
+Our study addresses these four gaps with a controlled 14-run benchmark (extended to 39 runs across three seeds) integrating accuracy, hardware-profiled efficiency, 7-corruption robustness, near-duplicate leakage auditing, and quantitative Grad-CAM leaf localization.
+
+\FloatBarrier
+
+% ============================================================================
+\section{Methodology}
+\label{sec:methodology}
+The details below come from the project configuration and split records.
+
+\subsection{Proposed Workflow}
+\label{subsec:workflow}
+The experimental pipeline proceeds through six sequential stages: (1)~stratified 70/15/15 partitioning of the 40,223-image dataset~\cite{moazawadali_plant_leaf_diseases} into fixed training, validation, and test splits; (2)~standardized resizing to $224 \times 224$ pixels with architecture-appropriate channel normalization; (3)~controlled training of 12 transfer configurations (4 backbones $\times$ 3 strategies) and a from-scratch CNN baseline under shared optimization and early stopping rules; (4)~single-seed held-out test evaluation using classification metrics and confusion matrices; (5)~stress-testing via hardware efficiency profiling, synthetic corruption evaluation~\cite{hendrycks2019benchmarking}, near-duplicate leakage auditing, and three-seed replication; and (6)~spatial interpretability analysis via Grad-CAM~\cite{selvaraju2017gradcam}.
+
+\subsection{Dataset Description}
+\label{subsec:dataset}
+The study uses the 40,223-image \texttt{Plant\_Leaf\_Diseases} Kaggle dataset~\cite{moazawadali_plant_leaf_diseases}, spanning 21 classes across four crops: Corn (4 classes, 6,854 images, 17.04\%), Grape (4 classes, 5,832 images, 14.50\%), Potato (3 classes, 3,152 images, 7.84\%), and Tomato (10 classes, 24,385 images, 60.62\%). Table~\ref{tab:dataset-splits} reports exact counts and percentages for every class, crop subtotal, and split. All class counts sum exactly to their split totals (28,156 training, 6,033 validation, 6,034 test) and to the 40,223-image dataset total with zero discrepancies.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption[Image counts and percentages per class, crop, and stratified split]{Image counts and percentages per class, crop, and stratified split (\texttt{split\_counts.csv}) from the dataset~\cite{moazawadali_plant_leaf_diseases}. Split percentages are computed within each row; Share is each class's percentage of the 40,223-image total.}
+  \label{tab:dataset-splits}
+  \begin{tabularx}{\linewidth}{@{}L r r r r r r r r@{}}
+    \toprule
+    \textbf{Class / Crop} & \textbf{Train} & \textbf{(\%)} & \textbf{Val} & \textbf{(\%)} & \textbf{Test} & \textbf{(\%)} & \textbf{Total} & \textbf{Share (\%)} \\
+    \midrule
+    Corn --- Common Rust & 834 & 69.97 & 179 & 15.02 & 179 & 15.02 & 1,192 & 2.96 \\
+    Corn --- Gray Leaf Spot & 1,120 & 70.00 & 240 & 15.00 & 240 & 15.00 & 1,600 & 3.98 \\
+    Corn --- Healthy & 813 & 69.97 & 175 & 15.06 & 174 & 14.97 & 1,162 & 2.89 \\
+    Corn --- Northern Leaf Blight & 2,030 & 70.00 & 435 & 15.00 & 435 & 15.00 & 2,900 & 7.21 \\
+    \textit{Corn Subtotal (4 classes)} & \textit{4,797} & \textit{69.99} & \textit{1,029} & \textit{15.01} & \textit{1,028} & \textit{15.00} & \textit{6,854} & \textit{17.04} \\
+    \midrule
+    Grape --- Black Measles & 1,590 & 70.01 & 340 & 14.97 & 341 & 15.02 & 2,271 & 5.65 \\
+    Grape --- Black Rot & 826 & 70.00 & 177 & 15.00 & 177 & 15.00 & 1,180 & 2.93 \\
+    Grape --- Healthy & 914 & 70.04 & 196 & 15.02 & 195 & 14.94 & 1,305 & 3.24 \\
+    Grape --- Leaf Blight & 753 & 69.98 & 162 & 15.06 & 161 & 14.96 & 1,076 & 2.68 \\
+    \textit{Grape Subtotal (4 classes)} & \textit{4,083} & \textit{70.01} & \textit{875} & \textit{15.00} & \textit{874} & \textit{14.99} & \textit{5,832} & \textit{14.50} \\
+    \midrule
+    Potato --- Early Blight & 700 & 70.00 & 150 & 15.00 & 150 & 15.00 & 1,000 & 2.49 \\
+    Potato --- Healthy & 806 & 69.97 & 173 & 15.02 & 173 & 15.02 & 1,152 & 2.86 \\
+    Potato --- Late Blight & 700 & 70.00 & 150 & 15.00 & 150 & 15.00 & 1,000 & 2.49 \\
+    \textit{Potato Subtotal (3 classes)} & \textit{2,206} & \textit{69.99} & \textit{473} & \textit{15.01} & \textit{473} & \textit{15.01} & \textit{3,152} & \textit{7.84} \\
+    \midrule
+    Tomato --- Bacterial Spot & 2,067 & 70.00 & 443 & 15.00 & 443 & 15.00 & 2,953 & 7.34 \\
+    Tomato --- Early Blight & 1,452 & 70.01 & 311 & 15.00 & 311 & 15.00 & 2,074 & 5.16 \\
+    Tomato --- Healthy & 1,946 & 70.00 & 417 & 15.00 & 417 & 15.00 & 2,780 & 6.91 \\
+    Tomato --- Late Blight & 2,265 & 70.02 & 485 & 14.99 & 485 & 14.99 & 3,235 & 8.04 \\
+    Tomato --- Leaf Mold & 1,602 & 69.99 & 343 & 14.98 & 344 & 15.03 & 2,289 & 5.69 \\
+    Tomato --- Mosaic Virus & 1,324 & 70.02 & 284 & 15.02 & 283 & 14.97 & 1,891 & 4.70 \\
+    Tomato --- Septoria Leaf Spot & 2,014 & 70.00 & 431 & 14.98 & 432 & 15.02 & 2,877 & 7.15 \\
+    Tomato --- Spider Mites & 1,411 & 69.99 & 302 & 14.98 & 303 & 15.03 & 2,016 & 5.01 \\
+    Tomato --- Target Spot & 1,389 & 70.01 & 297 & 14.97 & 298 & 15.02 & 1,984 & 4.93 \\
+    Tomato --- Yellow Leaf Curl Virus & 1,600 & 69.99 & 343 & 15.00 & 343 & 15.00 & 2,286 & 5.68 \\
+    \textit{Tomato Subtotal (10 classes)} & \textit{17,070} & \textit{70.00} & \textit{3,656} & \textit{14.99} & \textit{3,659} & \textit{15.01} & \textit{24,385} & \textit{60.62} \\
+    \midrule
+    \textbf{Total (21 classes)} & \textbf{28,156} & \textbf{70.00} & \textbf{6,033} & \textbf{15.00} & \textbf{6,034} & \textbf{15.00} & \textbf{40,223} & \textbf{100.00} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:dataset-splits} and Figures~\ref{fig:class-distribution} and~\ref{fig:class-distribution-stratification} show two structural properties of the data. First, class frequencies are moderately imbalanced by a factor of $3.24\times$, ranging from 1,000 images (2.49\% each) for Potato Early Blight and Potato Late Blight to 3,235 images (8.04\%) for Tomato Late Blight, with Tomato classes collectively representing 60.62\% of all samples. Because overall accuracy weights each class by its test support, high-volume tomato classes influence overall accuracy much more than potato or grape classes, so macro-averaged F1 is needed alongside accuracy. Second, stratification holds split ratios tightly within 69.97\%--70.04\% (train), 14.97\%--15.06\% (validation), and 14.94\%--15.03\% (test) across all 21 classes. Uniform split ratios do not show that the partitions are independent, however: as shown in Section~\ref{subsubsec:leakage}, file-level stratification allows pre-augmented copies of the same source leaf to fall on both sides of the train--test boundary.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{split_class_counts.png}
+  \caption{Per-class image counts across the stratified training (28,156), validation (6,033), and test (6,034) splits for all 21 plant leaf disease classes.}
+  \label{fig:class-distribution}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{class_distribution_stratification.png}
+  \caption{Stratification check verifying matching per-class proportions across the 70/15/15 training, validation, and test splits.}
+  \label{fig:class-distribution-stratification}
+\end{figure}
+
+\subsection{Preprocessing}
+\label{subsec:preprocessing}
+All images are resized to $224 \times 224$ pixels before channel normalization. Each pre-trained backbone uses its native pre-training channel statistics, while the scratch CNN is normalized using statistics computed strictly on the 28,156 training images (\path{cnn_scratch/norm_stats.json}): RGB mean $(0.4561, 0.4818, 0.3992)$ and standard deviation $(0.1996, 0.1853, 0.2120)$. Figure~\ref{fig:preprocessed-samples} shows representative preprocessed leaf images prior to network input. Standardizing spatial resolution ensures an equal pixel budget across architectures, though resizing to $224 \times 224$ may compress fine-grained fungal spore or early necrotic spot textures, and visual uniformity across preprocessed samples does not prove equivalence to uncropped field imagery captured under variable illumination.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth,height=0.4\textheight,keepaspectratio]{preprocessed_samples.png}
+  \caption{Representative plant leaf samples resized to $224 \times 224$ pixels after the standardized preprocessing pipeline.}
+  \label{fig:preprocessed-samples}
+\end{figure}
+
+\subsection{Data Augmentation}
+\label{subsec:data-augmentation}
+Data augmentation is widely used in agricultural computer vision to increase apparent sample diversity and mitigate overfitting on limited foliar datasets~\cite{barbedo2018impact,atila2021plant}. In the evaluated dataset~\cite{moazawadali_plant_leaf_diseases}, pre-augmented variants (such as flips, rotations, and photometric edits) are already stored as distinct image files prior to partitioning (Section~\ref{subsubsec:leakage}). Training on clean studio images without strong noise, blur, or contrast augmentations during training does not hurt clean validation accuracy but leaves BatchNorm-based architectures vulnerable to synthetic photometric and noise shifts at test time (Section~\ref{subsubsec:robustness}).
+
+\subsection{Models and Adaptation Strategies}
+\label{subsec:models}
+Four pre-trained architectures from \texttt{timm} (EfficientNetV2-S~\cite{tan2021efficientnetv2}, ConvNeXtV2-Tiny~\cite{woo2023convnextv2}, ViT-Base/16~\cite{dosovitskiy2021vit}, and MobileNetV3-Large~\cite{howard2019searching}) are compared across three adaptation strategies, alongside a 5-stage custom CNN trained from scratch (channel widths $[32, 64, 128, 256, 256]$, dropout $0.3$). Under \emph{feature extraction}, all backbone weights remain frozen and only the 21-class linear classifier head is trained. Under \emph{partial fine-tuning}, the classifier head and the final architectural stages are unfrozen (\texttt{partial\_blocks = 2} for EfficientNetV2-S, ConvNeXtV2-Tiny, and MobileNetV3-Large; \texttt{partial\_blocks = 6} transformer blocks for ViT-Base/16). Under \emph{full fine-tuning}, all parameters are updated end-to-end. Table~\ref{tab:models-strategies} lists the exact checkpoints and parameter counts from \texttt{summary.csv}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption[Model architectures, checkpoint identifiers, and trainable parameter counts]{Model architectures, exact checkpoint identifiers, and trainable parameter counts under each adaptation strategy (\texttt{summary.csv} and \texttt{config\_used.yaml}).}
+  \label{tab:models-strategies}
+  \begin{tabularx}{\linewidth}{@{}l L r r r r@{}}
+    \toprule
+    \textbf{Model} & \textbf{Checkpoint Identifier} & \textbf{Total} & \textbf{FE} & \textbf{Partial FT} & \textbf{Full FT} \\
+    \midrule
+    EfficientNetV2-S & \texttt{tf\_efficientnetv2\_s} & 20,204,389 & 26,901 & 18,382,813 & 20,204,389 \\
+    ConvNeXtV2-Tiny & \texttt{convnextv2\_tiny\allowbreak.fcmae\_ft\_in22k\_in1k} & 27,882,645 & 16,149 & 26,641,557 & 27,882,645 \\
+    ViT-Base/16 & \texttt{vit\_base\_patch16\_224\allowbreak.augreg2\_in21k\_ft\_in1k} & 85,814,805 & 16,149 & 42,544,917 & 85,814,805 \\
+    MobileNetV3-Large & \texttt{mobilenetv3\_large\_100\allowbreak.ra\_in1k} & 4,228,933 & 26,901 & 3,436,445 & 4,228,933 \\
+    CNN (scratch) & Custom 5-block CNN ($[32,64,128,256,256]$) & 2,359,285 & -- & -- & 2,359,285 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:models-strategies} shows an asymmetry in the definition of partial fine-tuning: unfreezing the last two macro-stages opens 95.5\% of ConvNeXtV2-Tiny's parameters (26.64M/27.88M), 91.0\% of EfficientNetV2-S (18.38M/20.20M), and 81.3\% of MobileNetV3-Large (3.44M/4.23M), whereas unfreezing the last 6 of 12 transformer blocks opens only 49.6\% of ViT-Base/16 (42.54M/85.81M). Meanwhile, ConvNeXtV2-Tiny and ViT-Base/16 benefit from ImageNet-21k/22k pre-training followed by ImageNet-1k fine-tuning, whereas EfficientNetV2-S and MobileNetV3-Large use ImageNet-1k checkpoints. Consequently, accuracy gaps between architectures reflect differences in inductive bias, capacity, and pre-training scale taken together, and cannot be attributed to architecture design alone.
+
+\subsection{Training Parameters and Experimental Protocol}
+\label{subsec:training-parameters}
+All controlled runs share the hyperparameters logged in \texttt{config\_used.yaml} (Table~\ref{tab:training-config}), optimized with Adam~\cite{kingma2015adam}. Every controlled model trains for up to 30 epochs with early stopping on validation loss (patience 5 epochs, $\min \Delta = 0.001$); one additional scratch run (\texttt{cnn\_scratch\_extended}) raises the ceiling to 40 epochs to verify whether the scratch baseline was truncated by the 30-epoch cap. Multi-seed replication repeats all 13 controlled 30-epoch configurations across random seeds 42, 1, and 2 (39 runs total). Note that seed-1 and seed-2 configuration files omit the architecture-specific fields (\texttt{partial\_blocks}, \texttt{dropout}, \texttt{widths}, \texttt{norm}) logged in seed-42 files, although all shared optimizer, batch size, learning-rate, split, and early stopping settings match identically.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Shared training hyperparameters across controlled runs]{Shared training hyperparameters taken from \texttt{config\_used.yaml} across controlled runs.}
+  \label{tab:training-config}
+  \begin{tabularx}{\linewidth}{@{}l L@{}}
+    \toprule
+    \textbf{Setting} & \textbf{Value} \\
+    \midrule
+    Input resolution & $224 \times 224$ pixels (RGB) \\
+    Dataset split & Stratified 70\% train / 15\% validation / 15\% test \\
+    Optimizer & Adam~\cite{kingma2015adam} \\
+    Learning rate & $1 \times 10^{-3}$ (feature extraction / scratch); $1 \times 10^{-5}$ (partial and full fine-tuning) \\
+    Batch size & 32 \\
+    Maximum epochs & 30 (controlled protocol); 40 (\texttt{cnn\_scratch\_extended} check only) \\
+    Early stopping & Validation loss, patience $= 5$, $\min \Delta = 0.001$ \\
+    Scratch CNN regularization & Dropout $= 0.3$; training-split RGB normalization ($n = 28,156$) \\
+    Random seeds & Seed 42 (primary analysis); seeds 42, 1, 2 (multi-seed replication, 13 controlled runs) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Evaluation Metrics}
+\label{subsec:evaluation-metrics}
+Classification performance is evaluated using overall accuracy, macro-averaged precision, macro-averaged recall, macro-averaged F1-score, and macro one-vs-rest area under the ROC curve (AUC). For $K = 21$ classes with per-class true positives $\mathrm{TP}_k$, false positives $\mathrm{FP}_k$, and false negatives $\mathrm{FN}_k$ over $N$ test images, these metrics are defined in Equation~\eqref{eq:classification-metrics}:
+\begin{equation}
+  \begin{aligned}
+    \mathrm{Acc} &= \frac{1}{N}\sum_{k=1}^{K}\mathrm{TP}_k, &
+    \mathrm{Macro\text{-}Prec} &= \frac{1}{K}\sum_{k=1}^{K}\frac{\mathrm{TP}_k}{\mathrm{TP}_k + \mathrm{FP}_k}, \\
+    \mathrm{Macro\text{-}Rec} &= \frac{1}{K}\sum_{k=1}^{K}\frac{\mathrm{TP}_k}{\mathrm{TP}_k + \mathrm{FN}_k}, &
+    \mathrm{Macro\text{-}F1} &= \frac{1}{K}\sum_{k=1}^{K}\frac{2\,\mathrm{TP}_k}{2\,\mathrm{TP}_k + \mathrm{FP}_k + \mathrm{FN}_k}.
+  \end{aligned}
+  \label{eq:classification-metrics}
+\end{equation}
+Because class counts span a $3.24\times$ range, macro-F1 weights all 21 classes equally and complements overall accuracy.
+
+To evaluate corruption resilience without retraining, models are tested on a balanced 2,100-image subset (100 test images per class) across $C = 7$ synthetic corruption types and $S = 5$ severity levels~\cite{hendrycks2019benchmarking}. Let $\mathrm{Acc}_{m,c,s}$ be the accuracy of model $m$ on corruption $c$ at severity $s$, $\overline{\mathrm{Acc}}_{m,c} = \frac{1}{S}\sum_{s=1}^{S}\mathrm{Acc}_{m,c,s}$, and $\mathrm{Acc}_{m,\text{clean}}$ its accuracy on the uncorrupted 2,100-image subset. We report mean corrupted accuracy ($\mathrm{mCA}$), relative retention ($\mathrm{Rel}$), and mean corruption error ($\mathrm{mCE}$) normalized to the scratch CNN baseline $b$~\cite{hendrycks2019benchmarking}, as given in Equation~\eqref{eq:robustness-metrics}:
+\begin{equation}
+  \begin{aligned}
+    \mathrm{mCA}_m &= \frac{1}{CS}\sum_{c=1}^{C}\sum_{s=1}^{S}\mathrm{Acc}_{m,c,s}, \\
+    \mathrm{Rel}_m &= \frac{\mathrm{mCA}_m}{\mathrm{Acc}_{m,\text{clean}}}, \\
+    \mathrm{mCE}_m &= \frac{1}{C}\sum_{c=1}^{C}\frac{1 - \overline{\mathrm{Acc}}_{m,c}}{1 - \overline{\mathrm{Acc}}_{b,c}}.
+  \end{aligned}
+  \label{eq:robustness-metrics}
+\end{equation}
+
+For interpretability, Grad-CAM~\cite{selvaraju2017gradcam} heatmaps are evaluated on 680 test images across 17 non-corn classes (40 images per class) using a foreground leaf mask occupying 45.99\% of image area on average. We report \emph{leaf energy} (fraction of total positive Grad-CAM mass falling inside the leaf mask), \emph{focus ratio} (per-image ratio of leaf energy to leaf area fraction), and \emph{peak-on-leaf} (pointing-game fraction of images whose maximum activation pixel lies inside the leaf mask).
+
+\FloatBarrier
+
+% ============================================================================
+\section{Technical Environment and Software Stack}
+\label{sec:technical-environment}
+The scripts for data preparation, training, robustness evaluation, and interpretability are written in Python and run on a Windows~11 workstation inside Ubuntu~LTS via Windows Subsystem for Linux~2 (WSL~2). We developed and debugged in Visual Studio Code (VS~Code) connected to WSL~2, and used Jupyter notebooks for exploration, training runs, and figures. Dedicated inference and training-step benchmarks (\path{efficiency/}) were measured on this workstation to separate pure GPU compute from disk and dataloader I/O overhead, while primary training runs record wall-clock duration in \texttt{summary.csv}. Table~\ref{tab:hardware-software} lists the hardware, operating environment, and development tools.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Hardware, operating environment, and core development software used in the experiments.}
+  \label{tab:hardware-software}
+  \begin{tabularx}{\linewidth}{@{}l L@{}}
+    \toprule
+    \textbf{Component} & \textbf{Specification} \\
+    \midrule
+    GPU (efficiency benchmark) & NVIDIA RTX 3070 (8~GB VRAM) \\
+    CPU (efficiency benchmark) & AMD Ryzen 7 5800X \\
+    Host operating system & Windows 11 \\
+    Linux execution environment & WSL 2 (Ubuntu LTS) \\
+    IDE / Code editor & Visual Studio Code (VS Code) with WSL integration \\
+    Notebook environment & Jupyter \\
+    Programming language & Python 3.12.0 \\
+    Deep learning framework & PyTorch (FP32 and AMP evaluated) \\
+    Model library & \texttt{timm} (PyTorch Image Models) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The code also depends on twelve Python packages (Table~\ref{tab:software-stack}). Training and inference use \texttt{torch} and \texttt{torchvision} for tensor operations, preprocessing transforms, and training loops, with \texttt{timm} for loading the four pre-trained vision backbones (EfficientNetV2-S, ConvNeXtV2-Tiny, ViT-Base/16, and MobileNetV3-Large). Dataset retrieval uses \texttt{kagglehub}, while \texttt{pyyaml}, \texttt{mlflow}, and \texttt{jupyter} handle hyperparameter logging (\texttt{config\_used.yaml}), run tracking, and notebook execution. Metrics, the near-duplicate audit, plots, and saliency maps rely on \texttt{scikit-learn}, \texttt{pandas}, \texttt{numpy}, \texttt{matplotlib}, and \texttt{grad-cam}~\cite{selvaraju2017gradcam}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Python libraries used across the data, training, evaluation, and interpretability pipeline.}
+  \label{tab:software-stack}
+  \begin{tabularx}{\linewidth}{@{}l l L@{}}
+    \toprule
+    \textbf{Category} & \textbf{Library} & \textbf{Role in the Project} \\
+    \midrule
+    \multirow{3}{*}{Deep Learning}
+      & \texttt{torch} & Tensor operations, custom scratch CNN, Adam training loop, and FP32/AMP GPU benchmarking. \\
+      & \texttt{torchvision} & Image loading, resizing to $224 \times 224$, normalization, and tensor transformation pipelines. \\
+      & \texttt{timm} & Pre-trained vision checkpoints and backbone layer management across feature extraction and fine-tuning. \\
+    \midrule
+    \multirow{4}{*}{Data \& Metrics}
+      & \texttt{kagglehub} & Programmatic download and local caching of the \texttt{Plant\_Leaf\_Diseases} dataset~\cite{moazawadali_plant_leaf_diseases}. \\
+      & \texttt{numpy} & Array manipulation, RGB normalization statistics, random seeding, and cosine-similarity computations. \\
+      & \texttt{pandas} & Handling split manifests (\texttt{split\_counts.csv}), per-epoch logs, and consolidated benchmark tables (\texttt{summary.csv}). \\
+      & \texttt{scikit-learn} & Stratified 70/15/15 splitting, confusion matrices, macro precision/recall/F1, and one-vs-rest ROC AUC. \\
+    \midrule
+    \multirow{2}{*}{Interpretability \& Plots}
+      & \texttt{grad-cam} & Generating Grad-CAM~\cite{selvaraju2017gradcam} heatmaps for CNN and Vision Transformer architectures and leaf-focus scoring. \\
+      & \texttt{matplotlib} & Producing learning curves, confusion matrices, efficiency plots, corruption curves, and Grad-CAM galleries. \\
+    \midrule
+    \multirow{3}{*}{Workflow \& Tracking}
+      & \texttt{pyyaml} & Parsing and saving reproducible run hyperparameters in \texttt{config\_used.yaml}. \\
+      & \texttt{mlflow} & Tracking metrics, hyperparameters, and runs for each configuration. \\
+      & \texttt{jupyter} & Interactive notebook execution for exploratory data checks, model training, and analysis workflows. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% ============================================================================
+\section{Experimental Results}
+\label{sec:results}
+All results come from the summary, efficiency, robustness, leakage, and multi-seed archives.
+
+\subsection{Learning Curves}
+\label{subsec:learning-curves}
+Figures~\ref{fig:efficientnetv2-curves}--\ref{fig:cnn-scratch-curves} display the training and validation accuracy and loss curves for all five model families on seed 42, using the convergence points (\texttt{best\_epoch} and \texttt{epochs\_run}) from \texttt{summary.csv}.
+
+\begin{itemize}
+  \item \textbf{EfficientNetV2-S (Figure~\ref{fig:efficientnetv2-curves}):} Full fine-tuning reaches its best validation loss at epoch 8 (stopping at epoch 13; 97.05\% test accuracy), partial fine-tuning at epoch 13 (stopping at epoch 18; 97.25\%), and feature extraction at epoch 16 (stopping at epoch 21; 95.28\%).
+  \item \textbf{ConvNeXtV2-Tiny (Figure~\ref{fig:convnextv2-curves}):} Both fine-tuning strategies converge within a few epochs: partial fine-tuning peaks at epoch 4 (stops at epoch 9; 97.98\%) and full fine-tuning at epoch 3 (stops at epoch 8; 97.45\%), whereas feature extraction requires 13 epochs to peak (stops at epoch 18; 95.26\%).
+  \item \textbf{ViT-Base/16 (Figure~\ref{fig:vit-base-curves}):} As with ConvNeXtV2-Tiny, partial fine-tuning peaks at epoch 4 (stops at epoch 9; 98.57\%) and full fine-tuning at epoch 3 (stops at epoch 8; 98.21\%), while feature extraction peaks at epoch 7 (stops at epoch 12; 96.29\%).
+  \item \textbf{MobileNetV3-Large (Figure~\ref{fig:mobilenetv3large-curves}):} Partial fine-tuning peaks at epoch 8 (stops at epoch 13; 96.97\%), full fine-tuning at epoch 12 (stops at epoch 17; 97.23\%), and feature extraction at epoch 18 (stops at epoch 23; 95.19\%).
+  \item \textbf{CNN trained from scratch (Figure~\ref{fig:cnn-scratch-curves}):} Unlike all 12 transfer runs, the controlled scratch CNN is the only run that exhausts all 30 epochs (best epoch 26; 96.60\% test accuracy). Extending the ceiling to 40 epochs allows early stopping to trigger at epoch 33 (best epoch 28) yet raises test accuracy by only $+0.07$ percentage points (96.67\%).
+\end{itemize}
+
+\noindent\textbf{Interpretation.} Across all four backbones, fine-tuning cuts the epochs required to reach minimum validation loss by 3--10 epochs relative to feature extraction and by 13--23 epochs relative to training from scratch. Our working hypothesis is that ImageNet-21k/22k pre-trained models (ViT-Base/16 and ConvNeXtV2-Tiny) already encode rich texture and color-lesion filters, enabling rapid adaptation within 3--4 epochs, whereas frozen linear heads must separate 21 fine-grained leaf classes without adapting intermediate feature geometry. Fast validation-loss convergence does not show optimal generalization, though: early stopping at epochs 3--4 with a fixed $10^{-5}$ learning rate and no cosine schedule may also reflect quick memorization of the training distribution, including near-duplicate leaf images (Section~\ref{subsubsec:leakage}). Exact numerical train-versus-validation generalization gaps at \texttt{best\_epoch} have not yet been extracted from the per-epoch \texttt{history.csv} logs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{efficientnetv2_curves.png}
+  \caption{Training and validation accuracy and loss curves for EfficientNetV2-S across feature extraction (stops ep.~21), partial fine-tuning (ep.~18), and full fine-tuning (ep.~13).}
+  \label{fig:efficientnetv2-curves}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{convnextv2_curves.png}
+  \caption{Training and validation accuracy and loss curves for ConvNeXtV2-Tiny across feature extraction (stops ep.~18), partial fine-tuning (ep.~9), and full fine-tuning (ep.~8).}
+  \label{fig:convnextv2-curves}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{vit_base_curves.png}
+  \caption{Training and validation accuracy and loss curves for ViT-Base/16 across feature extraction (stops ep.~12), partial fine-tuning (ep.~9), and full fine-tuning (ep.~8).}
+  \label{fig:vit-base-curves}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{mobilenetv3large_curves.png}
+  \caption{Training and validation accuracy and loss curves for MobileNetV3-Large across feature extraction (stops ep.~23), partial fine-tuning (ep.~13), and full fine-tuning (ep.~17).}
+  \label{fig:mobilenetv3large-curves}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{cnn_scratch_curves.png}
+  \caption{Training and validation accuracy and loss curves for the CNN trained from scratch under the 30-epoch baseline (best ep.~26) and 40-epoch extended budget (best ep.~28, stops ep.~33).}
+  \label{fig:cnn-scratch-curves}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Confusion Matrices}
+\label{subsec:confusion-matrices}
+Figures~\ref{fig:efficientnetv2-confusion}--\ref{fig:cnn-scratch-confusion} show the 21-class test-set confusion matrices (6,034 images, seed 42) across all five model families. According to the error totals in \path{near_duplicates/impact.csv}, misclassifications drop from 290 (MobileNetV3-Large FE) and 286 (ConvNeXtV2-Tiny FE) down to 205 (scratch CNN baseline), 201 (scratch CNN extended), 167 (MobileNetV3-Large full), 166 (EfficientNetV2-S partial), 122 (ConvNeXtV2-Tiny partial), 108 (ViT-Base/16 full), and 86 (ViT-Base/16 partial), a 58.0\% error reduction for ViT-Base/16 partial relative to the scratch CNN baseline.
+
+Consistent with macro-F1 exceeding overall accuracy by $+0.36$ to $+1.05$ percentage points for every model (Table~\ref{tab:global-results}), errors are disproportionately concentrated in high-support Tomato classes rather than rare Potato or Grape classes. Tomato diseases (10 classes, 3,659 test images) present fine-grained inter-class visual overlap (e.g., Leaf Mold, Late Blight, Septoria Leaf Spot, and Early Blight), whereas cross-crop confusions are rare, likely because leaf morphology differs clearly across Corn, Grape, Potato, and Tomato. However, aggregate confusion matrices on the full 6,034-image test set do not show that errors on clean test images are uniform: because near-duplicate leakage varies from 0.0\% to 93.3\% across classes (Section~\ref{subsubsec:leakage}), per-class recall on heavily leaked classes is inflated relative to leak-free classes.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{efficientnetv2_confusion.png}
+  \caption{Test-set confusion matrices ($N=6,034$, seed 42) for EfficientNetV2-S across feature extraction (285 errors), partial fine-tuning (166 errors), and full fine-tuning (178 errors).}
+  \label{fig:efficientnetv2-confusion}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{convnextv2_confusion.png}
+  \caption{Test-set confusion matrices ($N=6,034$, seed 42) for ConvNeXtV2-Tiny across feature extraction (286 errors), partial fine-tuning (122 errors), and full fine-tuning (154 errors).}
+  \label{fig:convnextv2-confusion}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{vit_base_confusion.png}
+  \caption{Test-set confusion matrices ($N=6,034$, seed 42) for ViT-Base/16 across feature extraction (224 errors), partial fine-tuning (86 errors), and full fine-tuning (108 errors).}
+  \label{fig:vit-base-confusion}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{mobilenetv3large_confusion.png}
+  \caption{Test-set confusion matrices ($N=6,034$, seed 42) for MobileNetV3-Large across feature extraction (290 errors), partial fine-tuning (183 errors), and full fine-tuning (167 errors).}
+  \label{fig:mobilenetv3large-confusion}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{cnn_scratch_confusion.png}
+  \caption{Test-set confusion matrices ($N=6,034$, seed 42) for the CNN trained from scratch under the 30-epoch baseline (205 errors) and 40-epoch extended run (201 errors).}
+  \label{fig:cnn-scratch-confusion}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{ROC and AUC Analysis}
+\label{subsec:auc-analysis}
+Across all 14 configurations in Table~\ref{tab:global-results}, macro one-vs-rest AUC lies in a very narrow range, from 0.99866 (MobileNetV3-Large feature extraction) to 0.99973 (ViT-Base/16 partial fine-tuning), a total spread of only 0.00107. Even the lowest-ranked model achieves macro AUC above 0.9986 because, in a 21-class one-vs-rest formulation, each positive class is evaluated against 20 negative classes, most of which belong to different crops or visually distinct syndromes, driving the false-positive rate close to zero across thresholds. Macro AUC therefore shows that all models rank probabilities well, but it cannot separate the strong ones, and it says nothing about calibration or about top-1 error among visually similar intra-crop tomato diseases.
+
+\subsection{Global Results}
+\label{subsec:global-results}
+Table~\ref{tab:global-results} gives the single-seed (seed 42) held-out test metrics across all 14 runs from \texttt{summary.csv}, and Figure~\ref{fig:scratch-vs-transfer} visually compares the 12 transfer configurations against the from-scratch baselines.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.8pt}
+  \caption[Global single-seed (seed 42) test-set performance across all 14 runs]{Global single-seed (seed 42) test-set performance across all 14 runs ($N=6,034$, \texttt{summary.csv}). Best value per column is shown in \textbf{bold} (shortest wall-clock time and fewest errors are highlighted).}
+  \label{tab:global-results}
+  \begin{tabularx}{\linewidth}{@{}l L c c c c c r r r@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{AUC} & \textbf{Err.} & \textbf{Best/} & \textbf{Time} \\
+     & & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & & & \textbf{Run} & \textbf{(s)} \\
+    \midrule
+    \multirow{3}{*}{EfficientNetV2-S}
+      & Feature extr. & 95.28 & 96.35 & 96.21 & 96.27 & 0.99887 & 285 & 16 / 21 & 1,343.3 \\
+      & Partial FT & 97.25 & 97.92 & 97.80 & 97.85 & 0.99948 & 166 & 13 / 18 & 1,515.4 \\
+      & Full FT & 97.05 & 97.64 & 97.72 & 97.67 & 0.99940 & 178 & 8 / 13 & 1,486.1 \\
+    \midrule
+    \multirow{3}{*}{ConvNeXtV2-Tiny}
+      & Feature extr. & 95.26 & 96.32 & 96.17 & 96.23 & 0.99894 & 286 & 13 / 18 & 1,091.7 \\
+      & Partial FT & 97.98 & 98.44 & 98.41 & 98.41 & 0.99961 & 122 & 4 / 9 & 958.7 \\
+      & Full FT & 97.45 & 98.07 & 98.01 & 98.03 & 0.99955 & 154 & 3 / 8 & 1,378.9 \\
+    \midrule
+    \multirow{3}{*}{ViT-Base/16}
+      & Feature extr. & 96.29 & 97.16 & 97.05 & 97.08 & 0.99915 & 224 & 7 / 12 & \textbf{714.4} \\
+      & Partial FT & \textbf{98.57} & \textbf{98.92} & \textbf{98.98} & \textbf{98.93} & \textbf{0.99973} & \textbf{86} & 4 / 9 & 957.9 \\
+      & Full FT & 98.21 & 98.63 & 98.59 & 98.58 & 0.99972 & 108 & 3 / 8 & 1,725.8 \\
+    \midrule
+    \multirow{3}{*}{MobileNetV3-Large}
+      & Feature extr. & 95.19 & 96.27 & 96.23 & 96.24 & 0.99866 & 290 & 18 / 23 & 1,302.3 \\
+      & Partial FT & 96.97 & 97.50 & 97.59 & 97.53 & 0.99926 & 183 & 8 / 13 & 757.2 \\
+      & Full FT & 97.23 & 97.78 & 97.90 & 97.83 & 0.99947 & 167 & 12 / 17 & 1,020.3 \\
+    \midrule
+    \multirow{2}{*}{CNN (scratch)}
+      & Baseline ($\le 30$) & 96.60 & 97.33 & 97.26 & 97.26 & 0.99939 & 205 & 26 / 30 & 1,609.4 \\
+      & Extended ($\le 40$) & 96.67 & 97.48 & 97.55 & 97.47 & 0.99931 & 201 & 28 / 33 & 1,736.0 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent\textbf{Findings.} On seed 42 (Table~\ref{tab:global-results}, Figure~\ref{fig:scratch-vs-transfer}), fine-tuning consistently outperforms frozen feature extraction by $+1.77$ to $+2.72$ percentage points across backbones (e.g., $+2.72$~pp for ConvNeXtV2-Tiny partial vs. FE; $+2.29$~pp for ViT-Base/16 partial vs. FE; $+2.04$~pp for MobileNetV3-Large full vs. FE; $+1.97$~pp for EfficientNetV2-S partial vs. FE). Every fine-tuned transfer model surpasses the 30-epoch scratch CNN baseline (96.60\%) by $+0.37$ to $+1.97$ percentage points, cutting total test errors from 205 down to 86--183. Conversely, every frozen feature-extraction model (95.19\%--96.29\%) falls below the scratch CNN by $-0.31$ to $-1.41$ percentage points. Within fine-tuning, partial fine-tuning beats full fine-tuning on the three larger backbones ($+0.53$~pp on ConvNeXtV2-Tiny, $+0.36$~pp on ViT-Base/16, $+0.20$~pp on EfficientNetV2-S), whereas MobileNetV3-Large benefits slightly from full fine-tuning ($+0.26$~pp over partial).
+
+\noindent\textbf{Possible explanations.} First, with 28,156 training images of domain-specific leaf lesions, a linear probe on frozen ImageNet features cannot adapt mid- and high-level convolutional/attention filters to subtle foliar pathology, allowing a 2.36M-parameter scratch CNN trained end-to-end on domain pixels to surpass frozen transfer. Second, partial fine-tuning preserves generic low-level edge and color detectors while adapting deeper semantic representations, acting as an implicit regularizer against overfitting on a single controlled dataset; for the compact MobileNetV3-Large (4.23M parameters), full unfreezing may be needed to supply enough domain-adaptive capacity.
+
+\noindent\textbf{Limits of the single-seed results.} Table~\ref{tab:global-results} does not establish statistical significance, separate true generalization from near-duplicate memorization (Section~\ref{subsubsec:leakage}), or rule out seed noise: as Section~\ref{subsubsec:multi-seed} shows, single-seed gaps below $\approx 0.5$~pp (including ViT-Base/16 partial vs. full and MobileNetV3-Large full vs. scratch) reverse or collapse under three-seed leak-free evaluation. Furthermore, raw wall-clock times in the final column are confounded by I/O bottlenecks and run-time environment variance (Section~\ref{subsubsec:efficiency}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{scratch_vs_transfer.png}
+  \caption{Seed-42 held-out test performance comparing all 12 transfer learning runs against the 30-epoch and 40-epoch scratch CNN baselines.}
+  \label{fig:scratch-vs-transfer}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Comparative Analysis}
+\label{subsec:comparative-analysis}
+Clean accuracy alone is not enough to choose a model for deployment because the 14 configurations span a $36\times$ parameter range, an $82\times$ FLOPs range, a $46$~pp corruption robustness spread, and are sensitive to train--test leakage.
+
+\subsubsection{Efficiency Benchmarks}
+\label{subsubsec:efficiency}
+Tables~\ref{tab:efficiency-inference} and~\ref{tab:efficiency-training} report inference and controlled training compute benchmarks from \path{efficiency/inference.csv} and \path{efficiency/training.csv}, plotted jointly against test accuracy in Figure~\ref{fig:efficiency-tradeoff}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \caption[Controlled inference efficiency benchmarks across all five architectures]{Controlled inference efficiency benchmarks across all five architectures (\texttt{efficiency/inference.csv}). Latencies are measured at batch size 1 (CPU, GPU FP32, and GPU AMP); Thr. and VRAM denote batched GPU AMP throughput and peak memory. Best efficiency or accuracy value per column is in \textbf{bold}.}
+  \label{tab:efficiency-inference}
+  \begin{tabularx}{\linewidth}{@{}L r r r r r r r r c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Params} & \textbf{Wt.} & \textbf{GFLOPs} & \textbf{CPU} & \textbf{FP32} & \textbf{AMP} & \textbf{Thr.} & \textbf{VRAM} & \textbf{Acc.} \\
+     & \textbf{(M)} & \textbf{(MB)} & & \textbf{(ms)} & \textbf{(ms)} & \textbf{(ms)} & \textbf{(img/s)} & \textbf{(MB)} & \textbf{(\%)} \\
+    \midrule
+    ViT-Base/16 & 85.81 & 327.36 & 35.13 & 111.50 & 6.89 & 6.20 & 716.5 & 493.5 & \textbf{98.57} \\
+    ConvNeXtV2-Tiny & 27.88 & 106.36 & 8.91 & 53.51 & 6.74 & 8.79 & 660.4 & 605.1 & 97.98 \\
+    EfficientNetV2-S & 20.20 & 77.07 & 5.70 & 48.32 & 18.71 & 21.86 & 1,016.3 & 226.1 & 97.25 \\
+    MobileNetV3-Large & 4.23 & 16.13 & \textbf{0.43} & \textbf{12.49} & 5.39 & 9.08 & \textbf{4,293.5} & \textbf{159.2} & 97.23 \\
+    CNN (scratch) & \textbf{2.36} & \textbf{9.00} & 5.64 & 18.58 & \textbf{1.48} & \textbf{1.48} & 2,270.1 & 419.9 & 96.60 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.8pt}
+  \caption[Controlled GPU training compute vs. measured wall-clock time across all 14 runs]{Controlled GPU training compute vs. measured wall-clock time across all 14 runs (\texttt{efficiency/training.csv}). Lowest step time, peak memory, compute, wall-clock time, and highest accuracy are in \textbf{bold}.}
+  \label{tab:efficiency-training}
+  \begin{tabularx}{\linewidth}{@{}l L r r r r r r r c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{Train.} & \textbf{Step} & \textbf{Peak} & \textbf{Ep.} & \textbf{Comp.} & \textbf{Wall} & \textbf{Wall/} & \textbf{Acc.} \\
+     & & \textbf{(M)} & \textbf{(ms)} & \textbf{(MB)} & & \textbf{(min)} & \textbf{(min)} & \textbf{Comp.} & \textbf{(\%)} \\
+    \midrule
+    \multirow{3}{*}{EfficientNetV2-S}
+      & Feature extr. & 0.03 & 30.86 & 255.1 & 21 & 11.54 & 22.39 & 1.94 & 95.28 \\
+      & Partial FT & 18.38 & 74.26 & 1,693.0 & 18 & 21.22 & 25.26 & 1.19 & 97.25 \\
+      & Full FT & 20.20 & 111.88 & 2,802.5 & 13 & 22.45 & 24.77 & 1.10 & 97.05 \\
+    \midrule
+    \multirow{3}{*}{ConvNeXtV2-Tiny}
+      & Feature extr. & \textbf{0.02} & 50.30 & 633.5 & 18 & 16.07 & 18.20 & 1.13 & 95.26 \\
+      & Partial FT & 26.64 & 113.02 & 1,800.0 & 9 & 16.29 & 15.98 & 0.98 & 97.98 \\
+      & Full FT & 27.88 & 201.32 & 3,912.0 & \textbf{8} & 24.99 & 22.98 & 0.92 & 97.45 \\
+    \midrule
+    \multirow{3}{*}{ViT-Base/16}
+      & Feature extr. & \textbf{0.02} & 47.14 & 522.1 & 12 & 10.04 & \textbf{11.91} & 1.19 & 96.29 \\
+      & Partial FT & 42.54 & 108.03 & 1,997.0 & 9 & 15.53 & 15.97 & 1.03 & \textbf{98.57} \\
+      & Full FT & 85.81 & 170.88 & 3,580.3 & \textbf{8} & 21.24 & 28.76 & 1.35 & 98.21 \\
+    \midrule
+    \multirow{3}{*}{MobileNetV3-Large}
+      & Feature extr. & 0.03 & \textbf{10.72} & \textbf{187.4} & 23 & 4.56 & 21.71 & 4.75 & 95.19 \\
+      & Partial FT & 3.44 & 17.13 & 226.4 & 13 & \textbf{3.57} & 12.62 & 3.54 & 96.97 \\
+      & Full FT & 4.23 & 40.13 & 809.8 & 17 & 10.42 & 17.01 & 1.63 & 97.23 \\
+    \midrule
+    \multirow{2}{*}{CNN (scratch)}
+      & Baseline ($\le 30$) & 2.36 & 49.51 & 1,091.6 & 30 & 23.14 & 26.82 & 1.16 & 96.60 \\
+      & Extended ($\le 40$) & 2.36 & 49.51 & 1,091.6 & 33 & 25.46 & 28.93 & 1.14 & 96.67 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent\textbf{Findings.} Tables~\ref{tab:efficiency-inference}--\ref{tab:efficiency-training} and Figure~\ref{fig:efficiency-tradeoff} show three large contrasts:
+\begin{enumerate}
+  \item \emph{Parameter count does not predict compute.} The scratch CNN has the fewest parameters (2.36M, 9.00~MB) yet requires 5.64~GFLOPs/image, $13.1\times$ more FLOPs than MobileNetV3-Large (0.43~GFLOPs, 4.23M parameters) and nearly identical to EfficientNetV2-S (5.70~GFLOPs, 20.20M parameters), because early full-resolution dense convolutions dominate multiply--add cost. Conversely, MobileNetV3-Large is the fastest architecture on CPU (12.49~ms/image, $8.9\times$ faster than ViT-Base/16 at 111.50~ms and $3.9\times$ faster than EfficientNetV2-S at 48.32~ms) and leads batched GPU AMP throughput (4,293.5~img/s, $6.0\times$ ViT-Base/16 and $6.5\times$ ConvNeXtV2-Tiny). On single-image GPU latency (batch 1), the simple 5-block scratch CNN is fastest (1.48~ms) because it incurs minimal kernel-launch overhead, whereas EfficientNetV2-S is slowest (18.71~ms FP32, 21.86~ms AMP), likely due to many small depthwise and MBConv kernel launches.
+  \item \emph{Partial fine-tuning is cheaper to train than full fine-tuning.} Across every backbone, partial fine-tuning lowers per-step GPU time by 34\%--57\% (e.g., 108.0 vs. 170.9~ms for ViT-Base/16; 113.0 vs. 201.3~ms for ConvNeXtV2-Tiny; 17.1 vs. 40.1~ms for MobileNetV3-Large) and cuts peak training VRAM by 40\%--72\% (1.997 vs. 3.580~GB for ViT-Base/16; 1.800 vs. 3.912~GB for ConvNeXtV2-Tiny; 226 vs. 810~MB for MobileNetV3-Large). ViT-Base/16 partial reaches the study's top accuracy (98.57\%) in 15.53 GPU compute minutes, 33\% less GPU compute than the 30-epoch scratch CNN (23.14~min) and 27\%--38\% less than full fine-tuning of ViT-Base/16 (21.24~min) or ConvNeXtV2-Tiny (24.99~min).
+  \item \emph{Wall-clock time differs widely from pure GPU compute.} The ratio \texttt{Wall/Comp.} spans $0.92\times$ to $4.75\times$. For MobileNetV3-Large feature extraction and partial fine-tuning, wall-clock duration is $4.75\times$ (21.71 vs. 4.56~min) and $3.54\times$ (12.62 vs. 3.57~min) higher than pure GPU compute, likely because fast GPU kernels spend most of their time waiting on CPU image decoding and disk I/O. Conversely, \texttt{Wall/Comp.} slightly below 1.0 for ConvNeXtV2-Tiny partial ($0.98\times$) and full ($0.92\times$) indicates that original seed-42 training runs experienced slightly lower per-step overhead or different GPU clock/hardware conditions than the standalone compute benchmark, so synthetic compute minutes are the fairer metric for comparison.
+\end{enumerate}
+
+\noindent\textbf{Limits of these benchmarks.} Desktop RTX 3070 / Ryzen 7 5800X timings do not show real-time speed on mobile ARM SoCs, NPUs, or quantized INT8 runtimes (where operator fusion and depthwise convolution support differ substantially), nor do they include end-to-end camera capture and preprocessing latency.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{efficiency_tradeoff.png}
+  \caption{Pareto trade-off between held-out test accuracy, inference latency, and controlled GPU training compute across evaluated architectures and strategies.}
+  \label{fig:efficiency-tradeoff}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Robustness to Image Corruptions}
+\label{subsubsec:robustness}
+To measure resilience to imaging degradations without retraining, all 13 controlled 30-epoch models are evaluated on a balanced 2,100-image test subset (100 images per class) across 7 synthetic corruptions and 5 severity levels~\cite{hendrycks2019benchmarking} (illustrated in Figure~\ref{fig:robustness-examples}). Table~\ref{tab:robustness} summarizes aggregate metrics (\path{robustness/summary.csv}), Table~\ref{tab:robustness-per-corruption} breaks down accuracy per corruption type (\path{robustness/per_corruption.csv}), and Figures~\ref{fig:robustness-curves} and~\ref{fig:robustness-clean-vs-corrupted} visualize severity decay and clean-versus-corrupted trade-offs.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption[Corruption robustness summary on the balanced 2,100-image test subset]{Corruption robustness summary on the balanced 2,100-image test subset (\texttt{robustness/summary.csv}), ordered by descending mCA. Best value per metric is in \textbf{bold}.}
+  \label{tab:robustness}
+  \begin{tabularx}{\linewidth}{@{}l l c c c c L c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{Clean} & \textbf{mCA} & \textbf{Rel.} & \textbf{mCE} & \textbf{Worst Corruption} & \textbf{Worst} \\
+     & & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & & & \textbf{(\%)} \\
+    \midrule
+    ViT-Base/16 & Partial FT & \textbf{99.10} & \textbf{85.12} & \textbf{85.90} & \textbf{0.257} & Gaussian noise & \textbf{73.48} \\
+    ViT-Base/16 & Full FT & 98.48 & 79.22 & 80.45 & 0.342 & Gaussian noise & 66.71 \\
+    ConvNeXtV2-Tiny & Partial FT & 98.52 & 76.66 & 77.81 & 0.405 & Gaussian noise & 52.04 \\
+    ViT-Base/16 & Feature extr. & 96.95 & 76.19 & 78.59 & 0.412 & Gaussian blur & 59.90 \\
+    ConvNeXtV2-Tiny & Full FT & 98.00 & 74.74 & 76.27 & 0.436 & Gaussian blur & 52.40 \\
+    ConvNeXtV2-Tiny & Feature extr. & 95.86 & 72.65 & 75.79 & 0.485 & Gaussian noise & 47.83 \\
+    EfficientNetV2-S & Feature extr. & 95.95 & 63.79 & 66.48 & 0.595 & Gaussian noise & 43.91 \\
+    EfficientNetV2-S & Partial FT & 97.29 & 60.78 & 62.48 & 0.633 & Gaussian noise & 34.74 \\
+    MobileNetV3-Large & Partial FT & 97.33 & 60.56 & 62.22 & 0.648 & Gaussian blur & 34.11 \\
+    MobileNetV3-Large & Feature extr. & 95.90 & 58.92 & 61.43 & 0.678 & Gaussian blur & 39.22 \\
+    EfficientNetV2-S & Full FT & 97.33 & 49.36 & 50.71 & 0.855 & Gaussian noise & 17.42 \\
+    CNN (scratch) & Baseline & 96.76 & 39.82 & 41.16 & 1.000 & Contrast & 11.19 \\
+    MobileNetV3-Large & Full FT & 97.95 & 39.25 & 40.07 & 0.989 & Gaussian noise & 5.83 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption[Mean accuracy (\%) per corruption type averaged over severities 1--5]{Mean accuracy (\%) per corruption type averaged over severities 1--5 (\texttt{robustness/per\_corruption.csv}). Best model per corruption is in \textbf{bold}.}
+  \label{tab:robustness-per-corruption}
+  \begin{tabularx}{\linewidth}{@{}l L c c c c c c c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{G. Noise} & \textbf{G. Blur} & \textbf{M. Blur} & \textbf{Bright.} & \textbf{Dark.} & \textbf{Contr.} & \textbf{JPEG} \\
+    \midrule
+    \multirow{3}{*}{ViT-Base/16}
+      & Feature extr. & 62.69 & 59.90 & 63.29 & 94.93 & 92.20 & 84.90 & 75.43 \\
+      & Partial FT & \textbf{73.48} & \textbf{73.70} & \textbf{77.64} & \textbf{98.21} & 97.61 & 93.21 & \textbf{81.99} \\
+      & Full FT & 66.71 & 66.86 & 75.28 & 97.64 & 88.35 & 80.16 & 79.56 \\
+    \midrule
+    \multirow{3}{*}{ConvNeXtV2-Tiny}
+      & Feature extr. & 47.83 & 54.01 & 57.31 & 93.55 & 95.01 & 94.00 & 66.86 \\
+      & Partial FT & 52.04 & 57.83 & 61.75 & 97.65 & \textbf{98.14} & \textbf{97.30} & 71.89 \\
+      & Full FT & 53.35 & 52.40 & 63.18 & 95.73 & 94.40 & 92.24 & 71.88 \\
+    \midrule
+    \multirow{3}{*}{EfficientNetV2-S}
+      & Feature extr. & 43.91 & 47.30 & 66.41 & 87.71 & 74.70 & 52.10 & 74.39 \\
+      & Partial FT & 34.74 & 42.61 & 63.56 & 89.31 & 78.35 & 44.73 & 72.17 \\
+      & Full FT & 17.42 & 31.10 & 44.55 & 76.83 & 70.60 & 38.18 & 66.80 \\
+    \midrule
+    \multirow{3}{*}{MobileNetV3-Large}
+      & Feature extr. & 39.48 & 39.22 & 51.08 & 93.17 & 74.94 & 52.74 & 61.78 \\
+      & Partial FT & 43.06 & 34.11 & 48.94 & 93.85 & 82.08 & 55.47 & 66.42 \\
+      & Full FT & 5.83 & 20.78 & 34.22 & 84.67 & 58.07 & 16.23 & 54.97 \\
+    \midrule
+    CNN (scratch) & Baseline & 19.56 & 31.28 & 49.74 & 73.51 & 32.71 & 11.19 & 60.76 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent\textbf{Findings} (Tables~\ref{tab:robustness}--\ref{tab:robustness-per-corruption}, Figures~\ref{fig:robustness-examples}--\ref{fig:robustness-clean-vs-corrupted}). First, clean accuracies on the balanced 2,100-image subset sit $+0.16$ to $+0.72$~pp higher than on the imbalanced 6,034-image test set (e.g., ViT-Base/16 partial 99.10\% vs. 98.57\%; MobileNetV3-Large full 97.95\% vs. 97.23\%) because balanced sampling downweights the hardest, highest-volume Tomato classes. Second, a narrow 3.24~pp clean spread (95.86\%--99.10\%) becomes a 45.87~pp mCA spread (39.25\%--85.12\%). ViT-Base/16 partial fine-tuning leads clearly (mCA 85.12\%, Rel. 85.90\%, mCE 0.257) and ranks first on 5 of 7 corruptions, while ConvNeXtV2-Tiny partial (mCA 76.66\%, mCE 0.405) leads on Darkness (98.14\%) and Contrast (97.30\%). Third, partial fine-tuning outperforms full fine-tuning on every backbone, by $+5.90$~pp on ViT-Base/16, $+1.92$~pp on ConvNeXtV2-Tiny, $+11.43$~pp on EfficientNetV2-S, and $+21.31$~pp on MobileNetV3-Large (60.56\% vs. 39.25\%). MobileNetV3-Large full fine-tuning collapses under Gaussian noise (5.83\%) and Contrast (16.23\%), ending up below the scratch CNN on mCA (39.25\% vs. 39.82\%) despite beating it by $+1.19$~pp on clean images (note that MobileNetV3-Large full still records $\mathrm{mCE} = 0.989 < 1.000$ because mCE averages per-corruption error ratios relative to the scratch baseline, where strong relative gains on Brightness and Darkness outweigh worse ratios on Noise and Blur).
+
+\noindent\textbf{Possible explanations.} Two mechanisms probably cause this gap. First, all six LayerNorm-based runs (ViT-Base/16 and ConvNeXtV2-Tiny) occupy the top six mCA ranks (72.65\%--85.12\%) and retain $>80\%$ accuracy on Brightness, Darkness, and Contrast, whereas all seven BatchNorm-based runs (EfficientNetV2-S, MobileNetV3-Large, scratch CNN) occupy ranks 7--13 (39.25\%--63.79\%) and suffer severe Contrast degradation (11.19\%--55.47\%): LayerNorm normalizes per sample and adapts immediately to global luminance/contrast shifts, whereas BatchNorm relies on fixed training running mean and variance statistics that likely degrade under distribution shift. Second, full fine-tuning updates early convolutional layers and BatchNorm running statistics toward the narrow studio distribution, eroding pre-trained corruption invariance. This would explain why even frozen EfficientNetV2-S FE (63.79\% mCA) beats EfficientNetV2-S partial (60.78\%) and full (49.36\%) on corrupted inputs.
+
+\noindent\textbf{Limits of this benchmark.} Synthetic corruptions on segmented studio leaves~\cite{hendrycks2019benchmarking} do not show real-world field accuracy under cluttered soil/foliage backgrounds, overlapping leaves, specular sunlight, or unseen camera sensors, nor do they show whether corruption-aware training augmentation could close the gap for BatchNorm CNNs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{robustness_examples.png}
+  \caption[Visual illustration of the seven synthetic corruption types across severity levels 1 to 5]{Visual illustration of the seven synthetic corruption types across severity levels 1 to 5 applied to a single test leaf~\cite{hendrycks2019benchmarking}.}
+  \label{fig:robustness-examples}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{robustness_curves.png}
+  \caption{Classification accuracy across corruption severity levels 1--5 for the best-performing run of each architecture.}
+  \label{fig:robustness-curves}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth,height=0.4\textheight,keepaspectratio]{robustness_clean_vs_corrupted.png}
+  \caption{Clean subset accuracy versus mean corrupted accuracy (mCA) across all 13 controlled runs, highlighting the wide robustness divergence masked by clean accuracy.}
+  \label{fig:robustness-clean-vs-corrupted}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Train--Test Leakage Analysis}
+\label{subsubsec:leakage}
+Because the source dataset~\cite{moazawadali_plant_leaf_diseases} stores pre-augmented copies of original leaf photographs as separate files, file-level stratified splitting allows near-duplicates to span the training and test sets. Combining filename-stem matching with maximum cosine similarity over frozen ConvNeXtV2-Tiny embeddings across all 8 flips and $90^{\circ}$ rotations (primary threshold $\ge 0.99$, Figure~\ref{fig:leakage-similarity}), 2,093 of 6,034 test images (34.69\%) have a near-duplicate in the training split (1,214 identified by filename alone and 879 additional matches detected via embeddings), leaving 3,941 clean test images. Figures~\ref{fig:near-duplicates-above} and~\ref{fig:near-duplicates-below} visually verify that pairs $\ge 0.99$ are transformed copies of the same photograph whereas pairs in $[0.95, 0.99)$ are largely distinct photographs.
+
+Leakage is highly uneven across the 21 classes (\path{near_duplicates/per_class.csv}): eight classes exhibit \textbf{0.0\%} leakage (all four Grape classes, Potato Early/Late Blight, Corn Common Rust, and Tomato Yellow Leaf Curl Virus), whereas six classes exceed 62\% leakage: Corn Northern Leaf Blight (93.3\%, 406/435), Corn Gray Leaf Spot (88.3\%, 212/240), Tomato Mosaic Virus (78.4\%, 222/283), Corn Healthy (69.5\%, 121/174), Tomato Leaf Mold (67.2\%, 231/344), and Tomato Early Blight (62.7\%, 195/311). Table~\ref{tab:leakage} reports the resulting accuracy impact across all 14 runs (\path{near_duplicates/impact.csv}), and Table~\ref{tab:leakage-sensitivity} checks stability across similarity thresholds (\path{near_duplicates/sensitivity.csv}).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption[Impact of train--test near-duplicate leakage on seed-42 test accuracy]{Impact of train--test near-duplicate leakage on seed-42 test accuracy (\texttt{near\_duplicates/impact.csv}). Columns report all test images ($N=6,034$), raw clean subset ($N=3,941$), leaked subset ($N=2,093$), within-class leaked advantage (Gap), class-reweighted leak-free accuracy, and upward inflation (All $-$ Leak-Free). Highest leak-free accuracy and smallest gap/inflation are in \textbf{bold}.}
+  \label{tab:leakage}
+  \begin{tabularx}{\linewidth}{@{}l L c c c c c c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{All} & \textbf{Clean} & \textbf{Leaked} & \textbf{Gap} & \textbf{Leak-Free} & \textbf{Infl.} \\
+     & & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(pp)} & \textbf{(\%)} & \textbf{(pp)} \\
+    \midrule
+    \multirow{3}{*}{EfficientNetV2-S}
+      & Feature extr. & 95.28 & 95.43 & 94.98 & +3.79 & 93.96 & 1.32 \\
+      & Partial FT & 97.25 & 97.06 & 97.61 & +4.07 & 95.84 & 1.41 \\
+      & Full FT & 97.05 & 96.90 & 97.32 & +3.28 & 95.91 & 1.14 \\
+    \midrule
+    \multirow{3}{*}{ConvNeXtV2-Tiny}
+      & Feature extr. & 95.26 & 96.22 & 93.45 & \textbf{+1.77} & 94.65 & \textbf{0.61} \\
+      & Partial FT & 97.98 & 97.84 & 98.23 & +3.31 & 96.83 & 1.15 \\
+      & Full FT & 97.45 & 97.44 & 97.47 & +3.99 & 96.06 & 1.38 \\
+    \midrule
+    \multirow{3}{*}{ViT-Base/16}
+      & Feature extr. & 96.29 & 96.55 & 95.80 & +2.64 & 95.37 & 0.92 \\
+      & Partial FT & \textbf{98.57} & \textbf{98.45} & \textbf{98.81} & +2.55 & \textbf{97.69} & 0.88 \\
+      & Full FT & 98.21 & 98.10 & 98.42 & +2.95 & 97.19 & 1.02 \\
+    \midrule
+    \multirow{3}{*}{MobileNetV3-Large}
+      & Feature extr. & 95.19 & 95.38 & 94.84 & +4.30 & 93.70 & 1.49 \\
+      & Partial FT & 96.97 & 96.80 & 97.28 & +3.20 & 95.86 & 1.11 \\
+      & Full FT & 97.23 & 96.98 & 97.71 & +5.55 & 95.31 & 1.93 \\
+    \midrule
+    \multirow{2}{*}{CNN (scratch)}
+      & Baseline ($\le 30$) & 96.60 & 97.06 & 95.75 & +2.91 & 95.59 & 1.01 \\
+      & Extended ($\le 40$) & 96.67 & 97.01 & 96.03 & +3.02 & 95.62 & 1.05 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption[Sensitivity of raw clean-subset accuracy (\%) to the near-duplicate threshold]{Sensitivity of raw clean-subset accuracy (\%) to the near-duplicate cosine similarity threshold (\texttt{near\_duplicates/sensitivity.csv}). Sample counts of the clean subset are shown in parentheses. Best model per threshold is in \textbf{bold}.}
+  \label{tab:leakage-sensitivity}
+  \begin{tabularx}{\linewidth}{@{}l L c c c c c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{sim $\ge 0.95$} & \textbf{sim $\ge 0.97$} & \textbf{sim $\ge 0.99$} & \textbf{sim $\ge 0.999$} & \textbf{Names only} \\
+     & & \textbf{(3,348)} & \textbf{(3,813)} & \textbf{(3,941)} & \textbf{(4,002)} & \textbf{(4,820)} \\
+    \midrule
+    \multirow{3}{*}{EfficientNetV2-S}
+      & Feature extr. & 95.19 & 95.49 & 95.43 & 95.38 & 96.08 \\
+      & Partial FT & 96.86 & 97.04 & 97.06 & 97.05 & 97.55 \\
+      & Full FT & 96.83 & 96.88 & 96.90 & 96.93 & 97.45 \\
+    \midrule
+    \multirow{3}{*}{ConvNeXtV2-Tiny}
+      & Feature extr. & 96.06 & 96.28 & 96.22 & 96.15 & 96.24 \\
+      & Partial FT & 97.58 & 97.77 & 97.84 & 97.83 & 98.17 \\
+      & Full FT & 97.13 & 97.40 & 97.44 & 97.45 & 97.76 \\
+    \midrule
+    \multirow{3}{*}{ViT-Base/16}
+      & Feature extr. & 96.48 & 96.56 & 96.55 & 96.50 & 96.85 \\
+      & Partial FT & \textbf{98.30} & \textbf{98.43} & \textbf{98.45} & \textbf{98.48} & \textbf{98.73} \\
+      & Full FT & 97.91 & 98.06 & 98.10 & 98.13 & 98.40 \\
+    \midrule
+    \multirow{3}{*}{MobileNetV3-Large}
+      & Feature extr. & 95.01 & 95.38 & 95.38 & 95.25 & 96.00 \\
+      & Partial FT & 96.57 & 96.75 & 96.80 & 96.80 & 97.32 \\
+      & Full FT & 96.68 & 96.96 & 96.98 & 97.03 & 97.53 \\
+    \midrule
+    \multirow{2}{*}{CNN (scratch)}
+      & Baseline ($\le 30$) & 96.98 & 97.06 & 97.06 & 97.08 & 97.26 \\
+      & Extended ($\le 40$) & 96.98 & 97.06 & 97.01 & 97.03 & 97.47 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent\textbf{Findings} (Tables~\ref{tab:leakage}--\ref{tab:leakage-sensitivity}, Figures~\ref{fig:leakage-similarity}--\ref{fig:near-duplicates-below}). A Simpson's paradox appears when comparing raw clean versus leaked accuracies: for feature-extraction and scratch runs, \texttt{Raw Clean} accuracy is higher than \texttt{Leaked} accuracy (e.g., scratch CNN: 97.06\% clean vs. 95.75\% leaked) simply because eight easier classes have 0.0\% leakage while difficult classes like Tomato Leaf Mold (67.2\% leaked) and Tomato Early Blight (62.7\% leaked) dominate the leaked subset. Computing the within-class accuracy advantage on leaked images reveals a consistent +1.77 to +5.55~pp boost for every model. Reweighting clean per-class accuracies back to the full 21-class test proportions (\texttt{Reweighted Leak-Free}) shows 0.61 to 1.93~pp of upward inflation in reported accuracy. The inflation is uneven: MobileNetV3-Large full fine-tuning suffers the largest inflation (+1.93~pp, dropping from 97.23\% reported to 95.31\% leak-free, below the scratch CNN at 95.59\%), whereas ViT-Base/16 partial (+0.88~pp, 98.57\% $\to$ 97.69\%) and ConvNeXtV2-Tiny FE (+0.61~pp) inflate far less. Table~\ref{tab:leakage-sensitivity} confirms that model ordering is stable across similarity thresholds from $0.95$ to $0.999$, while filename-only filtering misses 879 duplicates and underestimates the true clean-test drop.
+
+\noindent\textbf{Possible explanation.} Models trained longer with full weight updates on fewer architectural constraints (MobileNetV3-Large full: 17 epochs, 4.23M fully unfrozen weights) may memorize near-duplicate augmented training textures more heavily than partially fine-tuned pre-trained transformers that stop at epoch 4.
+
+\noindent\textbf{Limits of this audit.} Post-hoc reweighting of clean test samples estimates leak-free test accuracy for models \emph{already trained} on a file-level split; it does not give the exact accuracy that would be obtained by re-splitting the dataset at the source-leaf group level and retraining from scratch (where training-set diversity and early stopping points on the validation split would also change).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth,height=0.4\textheight,keepaspectratio]{near_duplicates_similarity.png}
+  \caption{Distribution of maximum test-to-train embedding cosine similarity across all 6,034 test images, showing the $0.99$ near-duplicate cutoff.}
+  \label{fig:leakage-similarity}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{near_duplicates_pairs_above.png}
+  \caption{Representative test--train image pairs above the $0.99$ cosine similarity threshold, confirming transformed copies of the same source leaf.}
+  \label{fig:near-duplicates-above}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{near_duplicates_pairs_below.png}
+  \caption{Representative test--train image pairs below the $0.99$ threshold ($0.95$--$0.99$ range), illustrating distinct photographs of visually similar leaves.}
+  \label{fig:near-duplicates-below}
+\end{figure}
+
+\FloatBarrier
+
+\subsubsection{Multi-Seed Stability}
+\label{subsubsec:multi-seed}
+To separate model gains from optimization noise, all 13 controlled 30-epoch configurations were trained across three random seeds (42, 1, and 2; 39 runs total). Table~\ref{tab:multi-seed} reports three-seed summaries (\path{seeds/summary.csv}, sample standard deviation with $n-1=2$), Table~\ref{tab:multi-seed-comparisons} reports the 16 structured pairwise leak-free comparisons (\path{seeds/comparisons.csv}), and Figure~\ref{fig:multi-seed-accuracy} plots individual seed outcomes.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption[Multi-seed stability across three random seeds (42, 1, 2)]{Multi-seed stability across three random seeds (42, 1, 2; \texttt{seeds/summary.csv}), ordered by mean leak-free accuracy. Best mean and lowest SD are in \textbf{bold}.}
+  \label{tab:multi-seed}
+  \begin{tabularx}{\linewidth}{@{}l L c c c c c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{Reported} & \textbf{Macro-F1} & \textbf{Leak-Free} & \textbf{LF Range} & \textbf{Mean} \\
+     & & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{(\%)} & \textbf{Ep.} \\
+    \midrule
+    ViT-Base/16 & Partial FT & \textbf{98.27} $\pm$ 0.38 & \textbf{98.69} $\pm$ 0.32 & \textbf{97.29} $\pm$ 0.36 & 96.99--97.69 & 8.7 \\
+    ViT-Base/16 & Full FT & 98.24 $\pm$ 0.12 & 98.64 $\pm$ 0.12 & 97.28 $\pm$ 0.14 & 97.19--97.45 & \textbf{8.3} \\
+    ConvNeXtV2-Tiny & Partial FT & 97.99 $\pm$ 0.15 & 98.45 $\pm$ 0.12 & 96.86 $\pm$ 0.35 & 96.53--97.23 & 9.0 \\
+    ConvNeXtV2-Tiny & Full FT & 97.67 $\pm$ 0.22 & 98.20 $\pm$ 0.16 & 96.49 $\pm$ 0.48 & 96.06--97.01 & 8.7 \\
+    EfficientNetV2-S & Full FT & 97.09 $\pm$ \textbf{0.07} & 97.70 $\pm$ \textbf{0.07} & 95.98 $\pm$ \textbf{0.06} & 95.91--96.04 & 15.7 \\
+    EfficientNetV2-S & Partial FT & 97.09 $\pm$ 0.18 & 97.71 $\pm$ 0.13 & 95.80 $\pm$ 0.14 & 95.65--95.91 & 17.7 \\
+    ViT-Base/16 & Feature extr. & 96.42 $\pm$ 0.41 & 97.20 $\pm$ 0.34 & 95.21 $\pm$ 0.69 & 94.45--95.80 & 14.0 \\
+    CNN (scratch) & Baseline & 96.32 $\pm$ 0.47 & 97.15 $\pm$ 0.34 & 95.20 $\pm$ 0.57 & 94.54--95.59 & 27.3 \\
+    MobileNetV3-Large & Partial FT & 96.64 $\pm$ 0.30 & 97.27 $\pm$ 0.24 & 95.02 $\pm$ 0.74 & 94.45--95.86 & 12.7 \\
+    MobileNetV3-Large & Full FT & 96.95 $\pm$ 0.25 & 97.59 $\pm$ 0.21 & 94.96 $\pm$ 0.30 & 94.76--95.31 & 15.0 \\
+    ConvNeXtV2-Tiny & Feature extr. & 95.06 $\pm$ 0.41 & 96.10 $\pm$ 0.26 & 94.67 $\pm$ 0.22 & 94.46--94.91 & 16.7 \\
+    EfficientNetV2-S & Feature extr. & 95.35 $\pm$ 0.12 & 96.31 $\pm$ 0.11 & 94.27 $\pm$ 0.28 & 93.96--94.52 & 19.3 \\
+    MobileNetV3-Large & Feature extr. & 95.38 $\pm$ 0.17 & 96.34 $\pm$ 0.10 & 94.05 $\pm$ 0.45 & 93.70--94.55 & 22.0 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption[Structured three-seed pairwise comparisons on leak-free accuracy]{Structured three-seed pairwise comparisons on leak-free accuracy (\texttt{seeds/comparisons.csv}). Non-overlapping min--max ranges are marked \textbf{No}.}
+  \label{tab:multi-seed-comparisons}
+  \begin{tabularx}{\linewidth}{@{}L L r c c c@{}}
+    \toprule
+    \textbf{Configuration A} & \textbf{Configuration B} & \textbf{A $-$ B (pp)} & \textbf{Range A (\%)} & \textbf{Range B (\%)} & \textbf{Overlap?} \\
+    \midrule
+    EfficientNetV2-S partial & EfficientNetV2-S full & $-0.18$ & 95.65--95.91 & 95.91--96.04 & Yes \\
+    ConvNeXtV2-Tiny partial & ConvNeXtV2-Tiny full & $+0.38$ & 96.53--97.23 & 96.06--97.01 & Yes \\
+    ViT-Base/16 partial & ViT-Base/16 full & $+0.00$ & 96.99--97.69 & 97.19--97.45 & Yes \\
+    MobileNetV3-Large partial & MobileNetV3-Large full & $+0.06$ & 94.45--95.86 & 94.76--95.31 & Yes \\
+    EfficientNetV2-S partial & EfficientNetV2-S FE & $+1.53$ & 95.65--95.91 & 93.96--94.52 & \textbf{No} \\
+    ConvNeXtV2-Tiny partial & ConvNeXtV2-Tiny FE & $+2.19$ & 96.53--97.23 & 94.46--94.91 & \textbf{No} \\
+    ViT-Base/16 partial & ViT-Base/16 FE & $+2.08$ & 96.99--97.69 & 94.45--95.80 & \textbf{No} \\
+    MobileNetV3-Large partial & MobileNetV3-Large FE & $+0.98$ & 94.45--95.86 & 93.70--94.55 & Yes \\
+    EfficientNetV2-S FE & CNN (scratch) & $-0.92$ & 93.96--94.52 & 94.54--95.59 & \textbf{No} \\
+    ConvNeXtV2-Tiny FE & CNN (scratch) & $-0.53$ & 94.46--94.91 & 94.54--95.59 & Yes \\
+    ViT-Base/16 FE & CNN (scratch) & $+0.01$ & 94.45--95.80 & 94.54--95.59 & Yes \\
+    MobileNetV3-Large FE & CNN (scratch) & $-1.15$ & 93.70--94.55 & 94.54--95.59 & Yes \\
+    ViT-Base/16 partial & ConvNeXtV2-Tiny partial & $+0.42$ & 96.99--97.69 & 96.53--97.23 & Yes \\
+    MobileNetV3-Large full & EfficientNetV2-S partial & $-0.84$ & 94.76--95.31 & 95.65--95.91 & \textbf{No} \\
+    MobileNetV3-Large partial & CNN (scratch) & $-0.18$ & 94.45--95.86 & 94.54--95.59 & Yes \\
+    MobileNetV3-Large full & CNN (scratch) & $-0.24$ & 94.76--95.31 & 94.54--95.59 & Yes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent\textbf{Findings.} Multi-seed replication (Tables~\ref{tab:multi-seed}--\ref{tab:multi-seed-comparisons}, Figure~\ref{fig:multi-seed-accuracy}) revises four apparent seed-42 findings:
+\begin{enumerate}
+  \item \emph{Partial vs. full fine-tuning ties on clean accuracy.} Across three seeds, ViT-Base/16 partial ($97.29 \pm 0.36\%$) and full ($97.28 \pm 0.14\%$) differ by just $0.003$~pp; EfficientNetV2-S full ($95.98 \pm 0.06\%$) slightly edges partial ($95.80 \pm 0.14\%$, reversing seed 42); and MobileNetV3-Large partial ($95.02\%$) and full ($94.96\%$) tie within $0.06$~pp. Only ConvNeXtV2-Tiny partial outperforms full in all three individual seeds ($+0.38$~pp mean, though ranges overlap). The advantage of partial fine-tuning is therefore lower compute and VRAM use and much stronger corruption robustness, while clean accuracy is about the same.
+  \item \emph{Fine-tuning beats feature extraction.} For ViT-Base/16 ($+2.08$~pp), ConvNeXtV2-Tiny ($+2.19$~pp), and EfficientNetV2-S ($+1.53$~pp), partial fine-tuning separates from feature extraction with completely non-overlapping three-seed ranges (Table~\ref{tab:multi-seed-comparisons}).
+  \item \emph{EfficientNetV2-S separates cleanly above MobileNetV3-Large.} Whereas MobileNetV3-Large full nearly matched EfficientNetV2-S partial on seed-42 reported accuracy (97.23\% vs. 97.25\%), removing leakage and averaging three seeds opens an $-0.84$~pp gap with non-overlapping ranges (94.76--95.31\% vs. 95.65--95.91\%).
+  \item \emph{Fine-tuned MobileNetV3-Large and ViT-Base/16 FE tie the scratch CNN on clean leak-free accuracy.} On three-seed leak-free accuracy, the scratch CNN ($95.20 \pm 0.57\%$) ties ViT-Base/16 FE ($95.21 \pm 0.69\%$) and sits slightly above MobileNetV3-Large partial ($95.02 \pm 0.74\%$) and full ($94.96 \pm 0.30\%$) with overlapping ranges, whereas ViT-Base/16 fine-tuning ($+2.09$~pp), ConvNeXtV2-Tiny fine-tuning ($+1.29$ to $+1.67$~pp), and EfficientNetV2-S fine-tuning ($+0.60$ to $+0.79$~pp) all consistently outperform the scratch CNN.
+\end{enumerate}
+
+\noindent\textbf{Statistical caveat.} With $n = 3$ random seeds per configuration, formal null-hypothesis tests have negligible power (e.g., a two-sided Wilcoxon test cannot reach $p < 0.05$ for $n = 3$) and all three seeds share the same fixed data split rather than independent cross-validation folds. We therefore do not claim formal statistical significance; non-overlapping three-seed ranges indicate consistent practical separation under training stochasticity only.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth,height=0.4\textheight,keepaspectratio]{seeds_accuracy.png}
+  \caption{Multi-seed test accuracy distribution across seeds 42, 1, and 2 for all 13 controlled configurations.}
+  \label{fig:multi-seed-accuracy}
+\end{figure}
+
+\FloatBarrier
+
+% ============================================================================
+\section{Model Interpretability}
+\label{sec:interpretability}
+To check whether high test accuracy relies on symptomatic leaf tissue rather than studio background cues, we apply Grad-CAM~\cite{selvaraju2017gradcam} across all 13 controlled seed-42 models.
+
+\subsection{Grad-CAM Visualizations}
+\label{subsec:gradcam-visualizations}
+Figures~\ref{fig:gradcam-gallery}--\ref{fig:gradcam-scratch-vs-transfer} give four qualitative views:
+\begin{itemize}
+  \item \textbf{Cross-crop gallery (Figure~\ref{fig:gradcam-gallery}):} Compares the top-performing run of each transfer architecture alongside the scratch CNN on correctly classified leaves across all four crops, showing that all five families activate primarily on chlorotic, necrotic, or spotted foliar regions rather than uniform studio backdrops.
+  \item \textbf{Adaptation strategy comparison (Figure~\ref{fig:gradcam-strategies}):} Contrasts feature extraction, partial fine-tuning, and full fine-tuning on identical test images. Fine-tuning visibly tightens activation onto diseased leaf regions compared to frozen feature extraction, whose saliency bleeds further onto leaf borders and background pixels, while partial and full fine-tuning produce nearly identical spatial heatmaps.
+  \item \textbf{Hard tomato error analysis (Figure~\ref{fig:gradcam-hard-classes}):} Examines ViT-Base/16 partial misclassifications among the hardest tomato diseases by contrasting predicted-class and true-class Grad-CAM maps, illustrating that errors frequently arise when visually similar lesions trigger competing class evidence on the same leaf tissue rather than from obvious background shortcuts.
+  \item \textbf{Scratch-versus-transfer error comparison (Figure~\ref{fig:gradcam-scratch-vs-transfer}):} Inspects test samples misclassified by the scratch CNN yet classified correctly by all four fine-tuned transfer models, showing that the scratch CNN often attends to the leaf foreground yet still confuses subtle lesion textures.
+\end{itemize}
+
+\noindent\textbf{Limits of the qualitative figures.} Hand-picked galleries illustrate typical behavior but do not quantify dataset-wide background reliance, nor do they show that highlighted pixels are causally sufficient for classification without perturbation-based faithfulness tests.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{gradcam_gallery.png}
+  \caption[Grad-CAM gallery across four crops comparing the strongest run of each architecture]{Grad-CAM~\cite{selvaraju2017gradcam} gallery across four crops comparing the strongest run of each transfer architecture and the scratch CNN on correctly classified test leaves.}
+  \label{fig:gradcam-gallery}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{gradcam_strategies.png}
+  \caption[Grad-CAM activation maps comparing feature extraction, partial fine-tuning, and full fine-tuning]{Grad-CAM~\cite{selvaraju2017gradcam} activation maps comparing feature extraction, partial fine-tuning, and full fine-tuning on identical test leaves.}
+  \label{fig:gradcam-strategies}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{gradcam_hard_classes.png}
+  \caption[Grad-CAM error diagnosis for ViT-Base/16 partial fine-tuning on hard tomato classes]{Grad-CAM~\cite{selvaraju2017gradcam} error diagnosis for ViT-Base/16 partial fine-tuning on hard tomato classes, contrasting predicted-class and ground-truth activation maps.}
+  \label{fig:gradcam-hard-classes}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{gradcam_scratch_vs_transfer.png}
+  \caption[Grad-CAM comparison on test leaves misclassified by the scratch CNN]{Grad-CAM~\cite{selvaraju2017gradcam} comparison on test leaves misclassified by the scratch CNN but classified correctly by all four fine-tuned transfer models.}
+  \label{fig:gradcam-scratch-vs-transfer}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Quantitative Leaf-Focus Analysis}
+\label{subsec:leaf-focus}
+To quantify these observations, foreground leaf masks (illustrated in Figure~\ref{fig:gradcam-leaf-masks}) were applied to 680 test images spanning 17 grape, potato, and tomato classes (40 images per class, excluding close-up corn frames where the leaf fills the image), with an identical mean foreground leaf area of 45.99\%. Table~\ref{tab:leaf-focus} reports the scores from \path{gradcam/leaf_focus_summary.csv}, visualized in Figure~\ref{fig:gradcam-leaf-focus}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption[Quantitative Grad-CAM leaf-focus metrics on the 680-image, 17-class subset]{Quantitative Grad-CAM~\cite{selvaraju2017gradcam} leaf-focus metrics on the 680-image, 17-class subset (mean leaf area 45.99\%, \texttt{gradcam/leaf\_focus\_summary.csv}). Best values are in \textbf{bold}.}
+  \label{tab:leaf-focus}
+  \begin{tabularx}{\linewidth}{@{}l L c c c c@{}}
+    \toprule
+    \textbf{Model} & \textbf{Strategy} & \textbf{Subset Acc. (\%)} & \textbf{Leaf Energy} & \textbf{Focus Ratio} & \textbf{Peak on Leaf (\%)} \\
+    \midrule
+    \multirow{3}{*}{ViT-Base/16}
+      & Feature extr. & 97.65 & 0.715 & 1.587 & 79.85 \\
+      & Partial FT & \textbf{98.97} & \textbf{0.830} & \textbf{1.921} & 91.62 \\
+      & Full FT & 98.53 & 0.822 & 1.909 & 91.18 \\
+    \midrule
+    \multirow{3}{*}{ConvNeXtV2-Tiny}
+      & Feature extr. & 96.62 & 0.599 & 1.308 & 71.91 \\
+      & Partial FT & 98.82 & 0.639 & 1.454 & 80.44 \\
+      & Full FT & 98.09 & 0.627 & 1.418 & 80.59 \\
+    \midrule
+    \multirow{3}{*}{EfficientNetV2-S}
+      & Feature extr. & 96.91 & 0.580 & 1.279 & 88.38 \\
+      & Partial FT & 97.79 & 0.623 & 1.400 & \textbf{94.12} \\
+      & Full FT & 98.38 & 0.629 & 1.411 & 93.68 \\
+    \midrule
+    \multirow{3}{*}{MobileNetV3-Large}
+      & Feature extr. & 96.18 & 0.652 & 1.482 & 86.76 \\
+      & Partial FT & 98.09 & 0.700 & 1.637 & 92.06 \\
+      & Full FT & 98.09 & 0.689 & 1.609 & 92.50 \\
+    \midrule
+    CNN (scratch) & Baseline & 97.94 & 0.648 & 1.461 & 90.44 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent\textbf{Findings} (Table~\ref{tab:leaf-focus}, Figures~\ref{fig:gradcam-leaf-focus}--\ref{fig:gradcam-leaf-masks}). Every model concentrates more Grad-CAM mass on the leaf than expected under uniform attention (leaf energy 0.580--0.830 vs. 0.460 mean leaf area; focus ratios 1.279--1.921; peak-on-leaf 71.91\%--94.12\%). Fine-tuning raises both leaf energy and peak-on-leaf over feature extraction for all four backbones, most markedly for ViT-Base/16 ($+0.115$ leaf energy from 0.715 to 0.830; $+11.77$~pp peak-on-leaf from 79.85\% to 91.62\%) and ConvNeXtV2-Tiny ($+8.53$~pp peak-on-leaf from 71.91\% to 80.44\%). Partial and full fine-tuning remain virtually identical within each backbone ($\le 0.012$ leaf energy and $\le 0.44$~pp peak-on-leaf difference). EfficientNetV2-S partial achieves the highest pointing-game peak-on-leaf rate (94.12\%), while ViT-Base/16 partial has by far the highest leaf energy (0.830) and focus ratio (1.921). The scratch CNN (0.648 leaf energy, 90.44\% peak-on-leaf) focuses on the leaf at least as strongly as fine-tuned ConvNeXtV2-Tiny (0.639, 80.44\%) and EfficientNetV2-S (0.623--0.629), showing that the scratch model's lower overall accuracy does not stem from relying on the studio background.
+
+\noindent\textbf{Possible explanation.} ViT-Base/16 computes Grad-CAM over a $14 \times 14$ token grid, whereas the convolutional backbones use coarser $7 \times 7$ final feature maps whose upsampled heatmaps likely spill across narrow leaf margins onto adjacent background pixels, which may explain why ConvNeXtV2-Tiny can achieve 98.82\% subset accuracy with a lower leaf energy (0.639) and peak-on-leaf rate (80.44\%).
+
+\noindent\textbf{Limits of this analysis.} High leaf-mask overlap shows foreground leaf localization on studio images, but it does not show lesion-level specificity (an activation on healthy green tissue scores identically to one on a fungal lesion), excludes all four Corn classes, and does not directly compare cross-architecture faithfulness given differing feature-map resolutions.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth,height=0.4\textheight,keepaspectratio]{gradcam_leaf_focus.png}
+  \caption[Quantitative Grad-CAM leaf energy and peak-on-leaf scores across all 13 controlled configurations]{Quantitative Grad-CAM~\cite{selvaraju2017gradcam} leaf energy and peak-on-leaf scores across all 13 controlled configurations on the 680-image subset.}
+  \label{fig:gradcam-leaf-focus}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{gradcam_leaf_masks.png}
+  \caption{Examples of color-based foreground leaf masks (studio backdrop darkened) used to compute quantitative leaf-focus metrics.}
+  \label{fig:gradcam-leaf-masks}
+\end{figure}
+
+\FloatBarrier
+
+% ============================================================================
+\section{Discussion}
+\label{sec:discussion}
+Across the five experimental axes, model rankings depend heavily on deployment constraints and on how rigorous the evaluation is.
+
+\subsection{Strengths}
+\label{subsec:strengths}
+\begin{itemize}
+  \item \textbf{Partial fine-tuning is better on several criteria:} Across three seeds and leak-free evaluation, ViT-Base/16 partial fine-tuning matches full fine-tuning in accuracy ($97.29\%$ vs. $97.28\%$) while reducing training compute by 27\% (15.53 vs. 21.24~min), cutting peak VRAM by 44\% (2.00 vs. 3.58~GB), improving corruption mCA by $+5.90$~pp (85.12\% vs. 79.22\%), and achieving the highest Grad-CAM leaf energy (0.830). Similarly, ConvNeXtV2-Tiny partial outperforms full fine-tuning across all three seeds ($96.86\%$ vs. $96.49\%$), cuts training compute by 35\% (16.29 vs. 24.99~min), halves peak VRAM (1.80 vs. 3.91~GB), and improves mCA by $+1.92$~pp (76.66\% vs. 74.74\%).
+  \item \textbf{Different models suit different deployments:} When accuracy and robustness under visual degradation are paramount (server or GPU-assisted agronomy), \textbf{ViT-Base/16 partial} is the best choice, with \textbf{ConvNeXtV2-Tiny partial} offering a strong $2.1\times$ faster CPU alternative (53.51 vs. 111.50~ms) at $-0.42$~pp leak-free accuracy and $-8.46$~pp mCA. For resource-constrained CPU or edge inference, \textbf{MobileNetV3-Large partial} (12.49~ms CPU, 0.43~GFLOPs, 16.13~MB, 3.57~min GPU training compute) is preferable to MobileNetV3-Large full because it matches leak-free accuracy ($95.02\%$ vs. $94.96\%$) while retaining $+21.31$~pp higher corruption mCA (60.56\% vs. 39.25\%).
+  \item \textbf{Methodological transparency:} Auditing near-duplicate leakage, multi-seed variance, and synthetic corruptions avoided wrong conclusions that would have followed from single-seed reported accuracy alone (such as mistaking MobileNetV3-Large full for an equal of EfficientNetV2-S or treating partial fine-tuning's $+0.36$~pp seed-42 lead on ViT-Base/16 as a clean-accuracy advantage).
+\end{itemize}
+
+\subsection{Limitations}
+\label{subsec:limitations}
+The empirical findings are subject to seven limitations:
+\begin{enumerate}
+  \item \textbf{Train--test near-duplicate leakage:} 34.69\% of test images (up to 93.3\% in Corn Northern Leaf Blight) share an augmented source image with training, inflating headline accuracy by 0.61--1.93~pp. Reweighted leak-free estimates adjust evaluation post-hoc rather than retraining on a group-deduplicated split.
+  \item \textbf{Studio imagery and synthetic perturbations:} Consistent with prior domain-shift findings~\cite{mohanty2016deep,barbedo2018impact,singh2020plantdoc}, both clean testing and synthetic corruptions~\cite{hendrycks2019benchmarking} operate on single-leaf studio frames; they do not establish real-world field accuracy under complex foliage backgrounds, shadows, or multi-leaf occlusion.
+  \item \textbf{Confounded architecture and pre-training comparisons:} ViT-Base/16 and ConvNeXtV2-Tiny use ImageNet-21k/22k checkpoints and different partial-unfreezing fractions (49.6\% vs. 81.3\%--95.5\%) relative to ImageNet-1k EfficientNetV2-S and MobileNetV3-Large.
+  \item \textbf{Single shared training recipe:} Fixing Adam at $10^{-5}$ without architecture-specific learning-rate schedules, weight decay, or corruption-aware augmentation may differentially penalize full fine-tuning and BatchNorm CNNs.
+  \item \textbf{Limited seed count ($n=3$) and single data split:} Three seeds on one fixed split quantify optimization variance but do not support formal statistical significance claims or cross-split generalization variance.
+  \item \textbf{Missing downstream coverage for \texttt{cnn\_scratch\_extended}:} The 40-epoch scratch check was evaluated only on seed-42 clean accuracy, training efficiency, and leakage, and was excluded from robustness, multi-seed, and Grad-CAM analyses.
+  \item \textbf{Grad-CAM resolution and mask constraints:} Leaf-focus evaluation excludes Corn classes and measures foreground leaf overlap rather than lesion-level causal faithfulness across equal spatial grid resolutions.
+\end{enumerate}
+
+\subsection{Perspectives}
+\label{subsec:perspectives}
+In practice, plant-disease classifiers should be selected on several criteria together (Pareto frontiers), since clean accuracy alone is not enough: LayerNorm-based partially fine-tuned backbones are a resilient default when imaging quality varies, whereas lightweight BatchNorm models require explicit robustness hardening before field deployment. Similarly, community benchmarks built from augmented public repositories should report duplicate-aware splits so that comparisons can be trusted.
+
+\FloatBarrier
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+\subsection{Summary}
+\label{subsec:summary}
+Under a controlled 40,223-image, 21-class plant leaf disease benchmark~\cite{moazawadali_plant_leaf_diseases}, transfer learning clearly improves on training a CNN from scratch, provided the pre-trained layers are fine-tuned. Frozen feature extraction consistently falls behind or merely ties the scratch CNN on three-seed leak-free accuracy ($94.05\%$--$95.21\%$ vs. $95.20\%$). Fine-tuning the pre-trained backbones, by comparison, cuts training epochs by about $1.2\times$--$2.3\times$, raises three-seed leak-free accuracy up to $97.29 \pm 0.36\%$ (ViT-Base/16 partial) and $96.86 \pm 0.35\%$ (ConvNeXtV2-Tiny partial), and increases synthetic corruption mCA from 39.82\% (scratch CNN) up to 85.12\% (ViT-Base/16 partial, mCE 0.257). Across every evaluated backbone, partial fine-tuning is the most effective adaptation strategy: it matches or edges full fine-tuning on three-seed leak-free accuracy while cutting training compute by 27\%--66\% on three backbones (about 5\% on EfficientNetV2-S), cutting peak GPU memory by 40\%--72\%, and improving corruption robustness by $+1.92$ to $+21.31$ percentage points. Our leakage and multi-seed audits also show that reported accuracy on file-level splits of pre-augmented plant datasets can overstate true generalization by nearly two percentage points and misrank models. Agricultural computer vision studies therefore need duplicate-aware evaluation, corruption stress-testing, and multi-seed reporting.
+
+\subsection{Future Work}
+\label{subsec:future-work}
+Five extensions follow from these limitations:
+\begin{enumerate}
+  \item \textbf{Group-deduplicated dataset re-splitting:} Cluster all near-duplicate leaf variants prior to splitting and retrain all configurations under grouped $k$-fold cross-validation to obtain strictly leak-free, statistically powered comparisons.
+  \item \textbf{Cross-dataset field validation:} Evaluate trained models directly on in-the-wild agricultural benchmarks such as PlantDoc~\cite{singh2020plantdoc} to quantify real-world transfer under cluttered backgrounds and natural lighting.
+  \item \textbf{Corruption-aware training for edge CNNs:} Test whether noise, blur, and contrast augmentations or test-time BatchNorm adaptation close the robustness gap for MobileNetV3-Large and EfficientNetV2-S.
+  \item \textbf{Edge compression of robust teachers:} Combine ViT-Base/16 partial fine-tuning with knowledge distillation and INT8 quantization to narrow its $8.9\times$ CPU latency disadvantage for mobile and UAV deployment.
+  \item \textbf{Lesion-level faithfulness evaluation:} Complement Grad-CAM foreground overlap with deletion/insertion perturbation curves and lesion-annotated masks across all four crops, including Corn.
+\end{enumerate}
+
+\FloatBarrier
+
+% ============================================================================
+\phantomsection
+\section*{Author Contributions}
+\addcontentsline{toc}{section}{Author Contributions}
+Table~\ref{tab:contributions} summarizes each team member's contributions to the project.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Summary of team member contributions to the project.}
+  \label{tab:contributions}
+  \begin{tabularx}{\linewidth}{@{}l L@{}}
+    \toprule
+    \textbf{Student} & \textbf{Contribution} \\
+    \midrule
+    Saad eddine LAAKIK & Implemented and trained the custom CNN from scratch and the ViT-Base/16 models; executed the unified 30-epoch retraining across all architectures; implemented and ran the Grad-CAM interpretability and leaf-focus analysis, efficiency benchmarks, near-duplicate leakage audit, synthetic corruption robustness tests, and multi-seed replications; updated figures, visual fixes, and project documentation. \\
+    \addlinespace[4pt]
+    Mohamed LAFROUH & Configured the repository structure, environment setup, and MLflow experiment tracking; built the dataset preparation pipeline, refactored training scripts, and consolidated performance metrics (\texttt{summary.csv}); developed and evaluated the EfficientNetV2-S and ConvNeXtV2-Tiny pipelines; managed branch integration and pull-request reviews across feature branches. \\
+    \addlinespace[4pt]
+    Oussama ACHIBAN & Developed the MobileNetV3-Large transfer learning notebook across feature extraction, partial fine-tuning, and full fine-tuning; executed initial MobileNetV3-Large training and verification checks; implemented code cleanup, functionality improvements, and performance refinements on the MobileNetV3 pipeline. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+% ============================================================================
+% References
+% ============================================================================
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
